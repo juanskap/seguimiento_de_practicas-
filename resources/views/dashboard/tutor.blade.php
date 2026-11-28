@@ -2,7 +2,7 @@
 @section('title', 'Panel del tutor')
 
 @section('content')
-<h1 class="h3 mb-4">Panel del tutor</h1>
+<h1 class="h3 mb-4"><i class="bi bi-person-check text-primary me-2"></i> Panel del tutor</h1>
 
 @if ($pending > 0)
     <div class="alert alert-warning">

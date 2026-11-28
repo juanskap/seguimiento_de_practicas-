@@ -2,7 +2,7 @@
 @section('title', 'Panel de control')
 
 @section('content')
-<h1 class="h3 mb-4">Panel de control</h1>
+<h1 class="h3 mb-4"><i class="bi bi-grid-1x2 text-primary me-2"></i> Panel de control</h1>
 
 <div class="row g-3 mb-4">
     @foreach([

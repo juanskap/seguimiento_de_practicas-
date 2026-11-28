@@ -16,3 +16,4 @@ Esta carpeta guarda las capturas del sistema usadas como evidencia.
 | `postulacion_fechas_libres_periodo_referencial_2026-11-28.jpg` | Estudiante ve el periodo como referencia y el formulario de postulación sin fechas `min/max`. | 28/11/2026 |
 | `postulacion_fuera_periodo_aviso_2026-11-28.jpg` | Postulación registrada con fechas fuera del semestre y aviso de que las horas pueden no cuadrar. | 28/11/2026 |
 | `login_fondo_degradado_elegante_2026-11-28.png` | Inicio de sesión con fondo degradado azul/verde, tarjeta redondeada, logo institucional, iconos en los campos y botón para mostrar/ocultar contraseña. | 28/11/2026 |
+| `panel_estilo_login_iconos_2026-11-28.png` | Panel del estudiante con navbar degradado, iconos de navegación, enlace activo, ruta de ubicación “Inicio / Panel”, tarjetas redondeadas, fondo suave y pie de página institucional. | 28/11/2026 |

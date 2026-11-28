@@ -6,14 +6,15 @@
     <title>@yield('title', 'Seguimiento de Prácticas')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    @include('layouts.partials.style')
     @stack('styles')
 </head>
 <body class="@yield('body_class', 'bg-light')">
     @auth
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
-                <img src="{{ asset('images/logo-instituto.png') }}" alt="Logo" style="height: 32px;">
+                <img src="{{ asset('images/logo-instituto.png') }}" alt="Logo">
                 <span>Seguimiento de Prácticas</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
@@ -21,19 +22,19 @@
             </button>
             <div class="collapse navbar-collapse" id="nav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ route('dashboard') }}">Panel</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('practices.index') }}">Prácticas</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i> Panel</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('practices.*', 'advances.*', 'generated.*', 'requirements.*', 'documents.*', 'certificates.*') && ! request()->routeIs('practices.create') ? 'active' : '' }}" href="{{ route('practices.index') }}"><i class="bi bi-clipboard2-check"></i> Prácticas</a></li>
                     @if (auth()->user()->isStudent())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('practices.create') }}">Postular</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('practices.create') ? 'active' : '' }}" href="{{ route('practices.create') }}"><i class="bi bi-send"></i> Postular</a></li>
                     @endif
-                    <li class="nav-item"><a class="nav-link" href="{{ url('/verificar') }}" target="_blank">Verificar certificado</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->is('verificar*') ? 'active' : '' }}" href="{{ url('/verificar') }}" target="_blank"><i class="bi bi-qr-code-scan"></i> Verificar certificado</a></li>
                     @if (auth()->user()->isAdmin())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('academic-periods.index') }}">Periodo</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('companies.index') }}">Empresas</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('users.index') }}">Usuarios</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('academic-periods.*') ? 'active' : '' }}" href="{{ route('academic-periods.index') }}"><i class="bi bi-calendar-range"></i> Periodo</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('companies.*') ? 'active' : '' }}" href="{{ route('companies.index') }}"><i class="bi bi-building"></i> Empresas</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-people"></i> Usuarios</a></li>
                     @endif
                     @if (auth()->user()->isAdmin() || auth()->user()->isAcademicTutor())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('reports.index') }}">Reportes</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-bar-chart-line"></i> Reportes</a></li>
                     @endif
                 </ul>
                 <ul class="navbar-nav">
@@ -53,10 +54,10 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('profile') }}"><i class="bi bi-person"></i> Perfil</a>
+                                <a class="dropdown-item" href="{{ route('profile') }}"><i class="bi bi-person-badge"></i> Perfil</a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('password.change') }}"><i class="bi bi-key"></i> Cambiar contraseña</a>
+                                <a class="dropdown-item" href="{{ route('password.change') }}"><i class="bi bi-shield-lock"></i> Cambiar contraseña</a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
@@ -73,7 +74,9 @@
     </nav>
     @endauth
 
-    <main class="container py-4">
+    <main class="container app-content py-4">
+        @include('layouts.partials.breadcrumbs')
+
         @if (session('status'))
             <div class="alert alert-success alert-dismissible fade show">
                 {{ session('status') }}
@@ -100,6 +103,13 @@
 
         @yield('content')
     </main>
+
+    <footer class="app-footer py-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; {{ date('Y') }} Instituto Superior Tecnológico &ldquo;El Libertador&rdquo; · Seguimiento de Prácticas Preprofesionales</span>
+            <a href="{{ url('/verificar') }}" target="_blank"><i class="bi bi-qr-code-scan me-1"></i> Verificar certificado</a>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')

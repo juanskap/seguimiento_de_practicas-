@@ -2,13 +2,13 @@
 @section('title', 'Mi panel')
 
 @section('content')
-<h1 class="h3 mb-4">Hola, {{ auth()->user()->name }}</h1>
+<h1 class="h3 mb-4"><i class="bi bi-speedometer2 text-primary me-2"></i> Hola, {{ auth()->user()->name }}</h1>
 
 @if ($student)
     <div class="card border-primary mb-4">
         <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <div class="text-muted small">Tu código de estudiante</div>
+                <div class="text-muted small"><i class="bi bi-person-vcard me-1"></i> Tu código de estudiante</div>
                 <div class="fs-4 fw-bold text-primary">{{ $student->student_code }}</div>
                 <div class="small text-muted">
                     Cédula: {{ $student->document_number }}

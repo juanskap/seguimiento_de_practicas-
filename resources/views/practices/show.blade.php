@@ -65,7 +65,7 @@
             </div>
         </div>
 
-        <h2 class="h5 mb-3">Fases, avances y certificados</h2>
+        <h2 class="h5 mb-3"><i class="bi bi-clipboard2-check text-primary me-2"></i> Fases, avances y certificados</h2>
         @foreach ($practice->stages as $stage)
             @php $stageCertificate = $practice->certificateFor($stage->stage); @endphp
             <div class="card mb-3">
