@@ -1,0 +1,289 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\GeneratedDocument;
+use App\Models\Practice;
+use App\Services\DocumentGenerationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+
+class OnlyofficeController extends Controller
+{
+    public function __construct(private DocumentGenerationService $documents)
+    {
+    }
+
+    public function editor(Practice $practice, string $type)
+    {
+        $this->ensureType($type);
+        $this->authorizeEditor($practice);
+        $this->ensureCurrentStep($practice, $type);
+
+        $record = $this->record($practice, $type);
+        $this->ensureEditable($record);
+
+        $path = $this->documents->editorFile(
+            $practice,
+            $type,
+            $record,
+            $this->values($practice, $type, $record)
+        );
+
+        $fileToken = $this->fileToken($practice, $type, 'file');
+        $callbackToken = $this->fileToken($practice, $type, 'callback');
+
+        $config = [
+            'documentType' => 'word',
+            'title' => $this->documents->wordFileName($practice, $type),
+            'document' => [
+                'fileType' => 'docx',
+                'key' => $record->editorKey(),
+                'title' => $this->documents->wordFileName($practice, $type),
+                'url' => route('onlyoffice.file', [
+                    'practice' => $practice->id,
+                    'type' => $type,
+                    'token' => $fileToken,
+                ]),
+            ],
+            'editorConfig' => [
+                'callbackUrl' => route('onlyoffice.callback', [
+                    'practice' => $practice->id,
+                    'type' => $type,
+                    'token' => $callbackToken,
+                ]),
+                'user' => [
+                    'id' => (string) Auth::id(),
+                    'name' => Auth::user()->name,
+                ],
+                'customization' => [
+                    'forcesave' => true,
+                    'autosave' => true,
+                ],
+            ],
+        ];
+
+        $secret = (string) config('onlyoffice.jwt_secret');
+        if ($secret !== '') {
+            $config['token'] = $this->jwtEncode($config, $secret);
+        }
+
+        return view('documents.generated.editor', [
+            'practice' => $practice,
+            'type' => $type,
+            'record' => $record,
+            'config' => $config,
+            'apiUrl' => rtrim((string) config('onlyoffice.url'), '/') . '/web-apps/apps/api/documents/api.js',
+            'indexUrl' => route('generated.index', $practice),
+            'submitUrl' => route('generated.submit', [$practice, $type]),
+            'fileSize' => strlen((string) \Illuminate\Support\Facades\Storage::disk('local')->get($path)),
+        ]);
+    }
+
+    public function file(Request $request, Practice $practice, string $type)
+    {
+        $this->ensureType($type);
+        $this->verifyFileToken($request, $practice, $type, 'file');
+
+        $record = $this->record($practice, $type);
+        $path = $this->documents->editorFile(
+            $practice,
+            $type,
+            $record,
+            $this->values($practice, $type, $record)
+        );
+
+        return response(\Illuminate\Support\Facades\Storage::disk('local')->get($path), 200)
+            ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            ->header('Content-Disposition', 'attachment; filename="document.docx"');
+    }
+
+    public function callback(Request $request, Practice $practice, string $type): JsonResponse
+    {
+        $this->ensureType($type);
+        $this->verifyFileToken($request, $practice, $type, 'callback');
+        $this->verifyJwt($request);
+
+        $payload = $request->json()->all();
+        if (! $payload) {
+            $payload = $request->all();
+        }
+
+        $status = (int) ($payload['status'] ?? 0);
+        $record = $this->record($practice, $type);
+
+        if (! empty($payload['key']) && $payload['key'] !== $record->editorKey()) {
+            Log::warning('ONLYOFFICE devolvió una clave de documento distinta.', [
+                'expected' => $record->editorKey(),
+                'received' => $payload['key'],
+            ]);
+        }
+
+        if (in_array($status, [2, 6], true) && ! empty($payload['url'])) {
+            if ($record->isApprovedForPrint() || $practice->print_approved_at) {
+                Log::warning('Se intentó guardar un documento después de aprobar la impresión.', [
+                    'practice_id' => $practice->id,
+                    'type' => $type,
+                ]);
+
+                return response()->json(['error' => 0]);
+            }
+
+            try {
+                $contents = $this->download($payload['url']);
+                $this->documents->storeEditedFile($record, $contents);
+            } catch (\Throwable $exception) {
+                Log::error('Error al guardar el documento editado en ONLYOFFICE: ' . $exception->getMessage());
+
+                return response()->json(['error' => 0]);
+            }
+        }
+
+        return response()->json(['error' => 0]);
+    }
+
+    private function ensureType(string $type): void
+    {
+        if (! DocumentGenerationService::exists($type)) {
+            abort(404, 'Formato de documento no reconocido.');
+        }
+    }
+
+    private function authorizeEditor(Practice $practice): void
+    {
+        $user = Auth::user();
+
+        if ($user->isAdmin() || ($user->isStudent() && $practice->student_id === $user->student?->id)) {
+            return;
+        }
+
+        abort(403, 'Solo el estudiante o el coordinador pueden editar estos documentos.');
+    }
+
+    private function record(Practice $practice, string $type): GeneratedDocument
+    {
+        return GeneratedDocument::firstOrCreate(
+            ['practice_id' => $practice->id, 'type' => $type],
+            [
+                'data' => $this->documents->defaults($practice, $type),
+                'status' => 'borrador',
+            ]
+        );
+    }
+
+    private function values(Practice $practice, string $type, GeneratedDocument $record): array
+    {
+        $saved = array_filter($record->data ?? [], fn ($value) => $value !== null && $value !== '');
+
+        return array_merge($this->documents->defaults($practice, $type), $saved);
+    }
+
+    private function ensureEditable(GeneratedDocument $record): void
+    {
+        if ($record->isApprovedForPrint()) {
+            abort(403, 'El documento ya fue aprobado para impresión y no se puede modificar.');
+        }
+
+        if (! in_array($record->status, ['borrador', 'observado', 'visto_bueno'], true)) {
+            abort(403, 'Este documento no está editable en su estado actual.');
+        }
+    }
+
+    private function fileToken(Practice $practice, string $type, string $action): string
+    {
+        return hash_hmac(
+            'sha256',
+            $action . ':' . $practice->id . ':' . $type,
+            (string) config('onlyoffice.file_secret')
+        );
+    }
+
+    private function verifyFileToken(Request $request, Practice $practice, string $type, string $action): void
+    {
+        $token = (string) $request->query('token', '');
+        $expected = $this->fileToken($practice, $type, $action);
+
+        if (! hash_equals($expected, $token)) {
+            abort(403, 'Enlace de ONLYOFFICE no válido.');
+        }
+    }
+
+    private function verifyJwt(Request $request): void
+    {
+        $secret = (string) config('onlyoffice.jwt_secret');
+        if ($secret === '') {
+            return;
+        }
+
+        $header = $request->header('Authorization', '');
+        $token = str_starts_with($header, 'Bearer ') ? substr($header, 7) : '';
+        if ($token === '' && ! empty($request->input('token'))) {
+            $token = (string) $request->input('token');
+        }
+
+        if ($token === '') {
+            return;
+        }
+
+        $payload = $this->jwtDecode($token, $secret);
+        if (! is_array($payload)) {
+            Log::warning('ONLYOFFICE envió un token JWT no válido.');
+        }
+    }
+
+    private function jwtEncode(array $payload, string $secret): string
+    {
+        $header = $this->base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+        $body = $this->base64UrlEncode(json_encode($payload));
+        $signature = $this->base64UrlEncode(hash_hmac('sha256', $header . '.' . $body, $secret, true));
+
+        return $header . '.' . $body . '.' . $signature;
+    }
+
+    private function jwtDecode(string $token, string $secret): ?array
+    {
+        $parts = explode('.', $token);
+        if (count($parts) !== 3) {
+            return null;
+        }
+
+        [$header, $body, $signature] = $parts;
+        $expected = $this->base64UrlEncode(hash_hmac('sha256', $header . '.' . $body, $secret, true));
+
+        if (! hash_equals($expected, $signature)) {
+            return null;
+        }
+
+        $decoded = json_decode($this->base64UrlDecode($body), true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private function base64UrlEncode(string $data): string
+    {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    }
+
+    private function base64UrlDecode(string $data): string
+    {
+        $remainder = strlen($data) % 4;
+        if ($remainder) {
+            $data .= str_repeat('=', 4 - $remainder);
+        }
+
+        return (string) base64_decode(strtr($data, '-_', '+/'));
+    }
+
+    private function download(string $url): string
+    {
+        $contents = @file_get_contents($url);
+        if ($contents === false) {
+            throw new RuntimeException('No se pudo descargar el archivo guardado por ONLYOFFICE.');
+        }
+
+        return $contents;
+    }
+}

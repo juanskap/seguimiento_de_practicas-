@@ -1,0 +1,18 @@
+# Capturas para el informe
+
+Esta carpeta guarda las capturas del sistema usadas como evidencia.
+
+**Convención:** las capturas futuras se guardan aquí con nombre descriptivo y fecha (`nombre_AAAA-MM-DD.jpg`) y se agregan a la tabla siguiente.
+
+| Archivo | Contenido | Fecha |
+|---|---|---|
+| `panel_proceso_informe_2026-11-28.jpg` | Panel del estudiante con el proceso del informe: carátula 0.1, pasos 1–6 aprobados con botones Editar/Ver, paso 7 en curso y pasos 8–16 bloqueados. | 28/11/2026 |
+| `editor_onlyoffice_caratula_2026-11-28.jpg` | Editor en línea de ONLYOFFICE con la carátula del informe abierta y altura corregida. | 28/11/2026 |
+| `vista_previa_caratula_2026-11-28.jpg` | Vista previa de la carátula con el PDF incrustado. | 28/11/2026 |
+| `acta_compromiso_firmado_2026-11-28.jpg` | Documentos del informe: acta de compromiso observada por el tutor con la opción de subir la versión firmada. | 28/11/2026 |
+| `vista_previa_acta_compromiso_datos_reales_2026-11-28.jpg` | Vista previa del acta de compromiso ya regenerada con los datos reales del estudiante. | 28/11/2026 |
+| `empresas_postulacion_prueba_2026-11-28.jpg` | Formulario de postulación con empresas de prueba: solo aparecen las activas con convenio firmado. | 28/11/2026 |
+| `periodo_referencial_configurado_2026-11-28.jpg` | Coordinador configura el periodo referencial del semestre y ve el aviso de que no bloquea postulaciones. | 28/11/2026 |
+| `postulacion_fechas_libres_periodo_referencial_2026-11-28.jpg` | Estudiante ve el periodo como referencia y el formulario de postulación sin fechas `min/max`. | 28/11/2026 |
+| `postulacion_fuera_periodo_aviso_2026-11-28.jpg` | Postulación registrada con fechas fuera del semestre y aviso de que las horas pueden no cuadrar. | 28/11/2026 |
+| `login_fondo_degradado_elegante_2026-11-28.png` | Inicio de sesión con fondo degradado azul/verde, tarjeta redondeada, logo institucional, iconos en los campos y botón para mostrar/ocultar contraseña. | 28/11/2026 |
