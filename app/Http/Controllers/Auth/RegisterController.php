@@ -14,7 +14,9 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'studentCodePreview' => Student::generateCode(),
+        ]);
     }
 
     public function register(Request $request)
@@ -23,7 +25,7 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', 'min:8'],
-            'document_type' => ['required', 'in:DNI,CE,Pasaporte'],
+            'document_type' => ['required', 'in:Cédula'],
             'document_number' => ['required', 'string', 'max:30', 'unique:students,document_number'],
             'career' => ['nullable', 'string', 'max:150'],
             'period' => ['nullable', 'string', 'max:50'],

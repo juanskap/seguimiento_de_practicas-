@@ -46,7 +46,7 @@
                     <div class="col-md-6 mb-3 role-field" data-role="estudiante"><label class="form-label">Código de estudiante <span class="text-muted">(opcional; se genera automáticamente)</span></label><input type="text" class="form-control" name="student_code" value="{{ old('student_code') }}" placeholder="Ej. EST-2026-0002"></div>
                     <div class="col-md-3 mb-3 role-field" data-role="estudiante"><label class="form-label">Período</label><input type="text" class="form-control" name="period" value="{{ old('period') }}" placeholder="I PAO 2026"></div>
                     <div class="col-md-3 mb-3 role-field" data-role="estudiante"><label class="form-label">Paralelo</label><input type="text" class="form-control" name="parallel" value="{{ old('parallel') }}"></div>
-                    <div class="col-md-3 mb-3 role-field" data-role="estudiante"><label class="form-label">Ciclo</label><input type="text" class="form-control" name="cycle" value="{{ old('cycle') }}"></div>
+                    <div class="col-md-3 mb-3 role-field" data-role="estudiante"><label class="form-label">Semestre</label><input type="text" class="form-control" name="cycle" value="{{ old('cycle') }}"></div>
                     <div class="col-md-6 mb-3 role-field" data-role="estudiante"><label class="form-label">Dirección</label><input type="text" class="form-control" name="address" value="{{ old('address') }}"></div>
 
                     <div class="col-md-6 mb-3 role-field" data-role="tutor"><label class="form-label">Cargo del docente</label><input type="text" class="form-control" name="position" value="{{ old('position') }}" placeholder="Ej. Docente supervisor de prácticas"></div>

@@ -63,7 +63,7 @@
                         <dt class="col-sm-4">Período</dt>
                         <dd class="col-sm-8">{{ $user->student->period ?: '—' }}</dd>
 
-                        <dt class="col-sm-4">Ciclo</dt>
+                        <dt class="col-sm-4">Semestre</dt>
                         <dd class="col-sm-8">{{ $user->student->cycle ?: '—' }}</dd>
 
                         <dt class="col-sm-4">Teléfono</dt>

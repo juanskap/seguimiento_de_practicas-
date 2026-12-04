@@ -141,7 +141,7 @@
             <div class="col-md-8">
                 <h2 class="h4">Instituto Superior Tecnológico "El Libertador"</h2>
                 <p class="text-muted">Sede Guaranda · Infraestructura 2 · Unidad Educativa 23 de Abril</p>
-                <p>El sistema toma los formatos institucionales y los llena con la información real de cada estudiante: carrera, período, paralelo, ciclo, cédula, correo institucional, tutores, empresa y avances aprobados.</p>
+                <p>El sistema toma los formatos institucionales y los llena con la información real de cada estudiante: carrera, período, paralelo, semestre, cédula, correo institucional, tutores, empresa y avances aprobados.</p>
             </div>
         </div>
     </div>

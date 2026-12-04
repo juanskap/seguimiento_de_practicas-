@@ -35,12 +35,16 @@ class Student extends Model
         $year = now()->year;
         $prefix = "EST-{$year}-";
 
-        $last = static::query()
-            ->where('student_code', 'like', $prefix . '%')
-            ->orderByDesc('student_code')
-            ->value('student_code');
+        $max = 0;
+        $codes = static::query()->whereNotNull('student_code')->pluck('student_code');
 
-        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+        foreach ($codes as $existing) {
+            if (preg_match('/(\d+)$/', $existing, $matches)) {
+                $max = max($max, (int) $matches[1]);
+            }
+        }
+
+        $next = $max + 1;
 
         do {
             $code = $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);

@@ -61,7 +61,7 @@ class DemoSeeder extends Seeder
             ['user_id' => $studentUser->id],
             [
                 'student_code' => 'EST-001',
-                'document_type' => 'DNI',
+                'document_type' => 'Cédula',
                 'document_number' => '12345678',
             ]
         );

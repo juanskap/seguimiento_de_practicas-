@@ -16,8 +16,10 @@ use Illuminate\Validation\Rule;
 
 class PracticeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filter = $request->get('filter', 'activas');
+
         $query = Practice::with(['student.user', 'company', 'tutor', 'certificates']);
 
         if (Auth::user()->isStudent()) {
@@ -26,9 +28,16 @@ class PracticeController extends Controller
             $query->where('academic_tutor_id', Auth::user()->tutor?->id);
         }
 
-        $practices = $query->latest()->paginate(15);
+        if ($filter === 'completadas') {
+            $query->where('status', 'completada');
+        } elseif ($filter === 'activas') {
+            $query->where('status', '!=', 'completada');
+        }
 
-        return view('practices.index', compact('practices'));
+        $practices = $query->latest()->get();
+        $groupedPractices = $practices->groupBy('student_id');
+
+        return view('practices.index', compact('practices', 'groupedPractices', 'filter'));
     }
 
     public function create()

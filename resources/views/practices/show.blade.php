@@ -49,7 +49,7 @@
                     <div class="col-md-6"><strong>Estudiante:</strong> {{ $practice->student->user->name }}<br><small class="text-muted">{{ $practice->student->student_code }}</small></div>
                     <div class="col-md-6"><strong>Cédula:</strong> {{ $practice->student->document_number }}</div>
                     <div class="col-md-6 mt-2"><strong>Carrera:</strong> {{ $practice->student->career ?? '—' }}</div>
-                    <div class="col-md-6 mt-2"><strong>Período / paralelo / ciclo:</strong> {{ $practice->student->period ?? '—' }} / {{ $practice->student->parallel ?? '—' }} / {{ $practice->student->cycle ?? '—' }}</div>
+                    <div class="col-md-6 mt-2"><strong>Período / paralelo / semestre:</strong> {{ $practice->student->period ?? '—' }} / {{ $practice->student->parallel ?? '—' }} / {{ $practice->student->cycle ?? '—' }}</div>
                     <div class="col-md-6 mt-2"><strong>Correo institucional:</strong> {{ $practice->student->institutional_email ?? $practice->student->user->email }}</div>
                     <div class="col-md-6 mt-2"><strong>Empresa:</strong> {{ $practice->company->name }}</div>
                     <div class="col-md-6 mt-2"><strong>Ubicación:</strong> {{ $practice->company->address ?? '—' }} {{ $practice->company->canton ? '· ' . $practice->company->canton : '' }} {{ $practice->company->province ? '· ' . $practice->company->province : '' }}</div>

@@ -11,7 +11,7 @@
 <table>
     <tr><td class="label">Apellidos y nombres</td><td>{{ $student->user->name }}</td><td class="label">Período</td><td>{{ $student->period ?: '—' }}</td></tr>
     <tr><td class="label">Carrera</td><td>{{ $student->career ?: '—' }}</td><td class="label">Paralelo</td><td>{{ $student->parallel ?: '—' }}</td></tr>
-    <tr><td class="label">Ciclo académico</td><td>{{ $student->cycle ?: '—' }}</td><td class="label">Correo institucional</td><td>{{ $student->institutional_email ?: $student->user->email }}</td></tr>
+    <tr><td class="label">Semestre</td><td>{{ $student->cycle ?: '—' }}</td><td class="label">Correo institucional</td><td>{{ $student->institutional_email ?: $student->user->email }}</td></tr>
     <tr><td class="label">Tutor académico</td><td colspan="3">{{ $academicTutor?->user?->name ?: '—' }}</td></tr>
 </table>
 

@@ -15,7 +15,7 @@
     <tr><td class="label">Cédula de identidad</td><td>{{ $student->document_number }}</td></tr>
     <tr><td class="label">Carrera</td><td>{{ $student->career ?: '—' }}</td></tr>
     <tr><td class="label">Período</td><td>{{ $student->period ?: '—' }}</td></tr>
-    <tr><td class="label">Paralelo / ciclo</td><td>{{ $student->parallel ?: '—' }} / {{ $student->cycle ?: '—' }}</td></tr>
+    <tr><td class="label">Paralelo / semestre</td><td>{{ $student->parallel ?: '—' }} / {{ $student->cycle ?: '—' }}</td></tr>
     <tr><td class="label">Correo institucional</td><td>{{ $student->institutional_email ?: $student->user->email }}</td></tr>
 </table>
 

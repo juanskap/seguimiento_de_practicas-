@@ -109,7 +109,7 @@ class UserController extends Controller
                 Student::create([
                     'user_id' => $user->id,
                     'student_code' => $data['student_code'] ?: Student::generateCode(),
-                    'document_type' => 'DNI',
+                    'document_type' => 'Cédula',
                     'document_number' => $data['document_number'],
                     'career' => $data['career'] ?? null,
                     'period' => $data['period'] ?? null,
