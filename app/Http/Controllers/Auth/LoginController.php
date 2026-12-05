@@ -6,13 +6,19 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Inicio y cierre de sesión.
+ * Usa el correo y la contraseña; bloquea cuentas desactivadas.
+ */
 class LoginController extends Controller
 {
+    // Muestra el formulario de login.
     public function showLoginForm()
     {
         return view('auth.login');
     }
 
+    // Intenta autenticar al usuario y crea la sesión.
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -37,6 +43,7 @@ class LoginController extends Controller
         ])->onlyInput('email');
     }
 
+    // Cierra la sesión, invalida los datos y vuelve al login.
     public function logout(Request $request)
     {
         Auth::logout();

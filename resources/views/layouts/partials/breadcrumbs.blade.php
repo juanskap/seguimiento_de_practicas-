@@ -1,6 +1,8 @@
+{{-- Migas de pan dinámicas según la ruta actual. --}}
 @php
     $routeName = request()->route()?->getName() ?? '';
 
+    // Configuración de secciones, etiquetas e iconos.
     $sections = [
         'dashboard' => [null, 'Panel', 'bi-speedometer2'],
         'profile' => [null, 'Perfil', 'bi-person-badge'],
@@ -17,6 +19,7 @@
         'certificates' => ['practices.index', 'Certificados', 'bi-award'],
     ];
 
+    // Detección de la sección y la acción actual.
     $sectionPrefix = null;
     $section = null;
 
@@ -49,6 +52,7 @@
     }
 @endphp
 
+{{-- Render de la miga de pan. --}}
 <nav class="app-breadcrumb-wrap" aria-label="breadcrumb">
     <ol class="breadcrumb app-breadcrumb">
         <li class="breadcrumb-item">

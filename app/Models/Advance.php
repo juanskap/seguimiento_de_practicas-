@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Avance de práctica: registro de actividad y horas de un día.
+ * Las horas se calculan según hora de ingreso y salida.
+ */
 class Advance extends Model
 {
     use HasFactory;
@@ -28,21 +32,25 @@ class Advance extends Model
         'approved_at' => 'datetime',
     ];
 
+    // Fase (semestre) a la que pertenece el avance.
     public function stage()
     {
         return $this->belongsTo(PracticeStage::class, 'practice_stage_id');
     }
 
+    // Usuario que registró el avance (normalmente el estudiante).
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    // Usuario que aprobó el avance (flujo anterior).
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    // Avances que ya cuentan para las horas (registrado o aprobado).
     public function scopeApproved($query)
     {
         return $query->whereIn('status', self::COUNTED_STATUSES);

@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Requisito del checklist de la práctica.
+ * Cada práctica nace con el catálogo completo en estado "pendiente".
+ */
 class PracticeRequirement extends Model
 {
     use HasFactory;
@@ -50,16 +54,19 @@ class PracticeRequirement extends Model
         'practice_id', 'key', 'label', 'status', 'document_id', 'notes',
     ];
 
+    // Práctica a la que pertenece el requisito.
     public function practice()
     {
         return $this->belongsTo(Practice::class);
     }
 
+    // Archivo cargado cuando el requisito lo requiere.
     public function document()
     {
         return $this->belongsTo(Document::class);
     }
 
+    // Indica si el requisito se completa subiendo un archivo.
     public function requiresUpload(): bool
     {
         return in_array($this->key, self::UPLOAD_KEYS, true);
@@ -70,6 +77,7 @@ class PracticeRequirement extends Model
         return $this->requiresUpload() ? 'Requiere archivo' : 'Se genera en el sistema';
     }
 
+    // Devuelve el tipo de plantilla asociada al requisito (si existe).
     public function templateType(): ?string
     {
         return self::TEMPLATE_BY_KEY[$this->key] ?? null;

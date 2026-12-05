@@ -1,9 +1,11 @@
 @extends('layouts.app')
+{{-- Panel del estudiante con su práctica, avances y postulaciones. --}}
 @section('title', 'Mi panel')
 
 @section('content')
 <h1 class="h3 mb-4"><i class="bi bi-speedometer2 text-primary me-2"></i> Hola, {{ auth()->user()->name }}</h1>
 
+{{-- Código de estudiante y datos básicos. --}}
 @if ($student)
     <div class="card border-primary mb-4">
         <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -24,6 +26,7 @@
     <div class="alert alert-warning">Tu perfil de estudiante no está completo.</div>
 @endif
 
+{{-- Práctica actual y progreso de horas. --}}
 @if ($current)
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -47,12 +50,14 @@
     </div>
 @endif
 
+{{-- Proceso del informe y documentos del estudiante. --}}
 @if ($reportPractice)
     @php
         $approvedSteps = $reportSteps->where('status', 'Aprobado')->count();
         $totalSteps = $reportSteps->count();
         $currentStep = $reportSteps->firstWhere('unlocked', true);
     @endphp
+    {{-- Resumen de pasos aprobados y paso actual. --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="mb-0">Proceso del informe · {{ $reportPractice->code }}</h5>
@@ -81,6 +86,7 @@
                                 <span class="badge bg-success mb-2"><i class="bi bi-paperclip"></i> Archivo cargado: {{ $currentStep['requirement']->document->file_name }}</span>
                                 <a href="{{ route('documents.download', $currentStep['requirement']->document) }}" target="_blank" class="btn btn-sm btn-outline-secondary mb-2">Ver archivo</a>
                             @endif
+                            {{-- Formulario para subir el documento del paso actual. --}}
                             <form action="{{ route('documents.store', $reportPractice) }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap align-items-center">
                                 @csrf
                                 <input type="hidden" name="type" value="{{ $currentStep['requirement']->key }}">
@@ -91,6 +97,7 @@
                             <small class="text-muted d-block mt-1">Formatos: PDF, JPG, PNG, DOC o DOCX · máximo 5 MB. Puedes reemplazar el archivo las veces que necesites.</small>
                         </div>
                     @endif
+                    {{-- Carga de documentos que requieren firma. --}}
                     @if ($currentStep['requirement']->requiresSignedScan())
                         @php $signedRecord = $reportPractice->generatedDocuments()->where('type', $currentStep['requirement']->templateType())->first(); @endphp
                         <div class="mt-2 pt-2 border-top">
@@ -115,6 +122,7 @@
                     <i class="bi bi-check-circle"></i> Los 16 pasos del informe fueron aprobados.
                 </div>
             @endif
+            {{-- Tabla de pasos y documentos del informe. --}}
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
                     <thead>
@@ -205,6 +213,7 @@
     </div>
 @endif
 
+{{-- Listado de postulaciones del estudiante. --}}
 <h2 class="h5 mb-3">Mis postulaciones</h2>
 <div class="card">
     <div class="table-responsive">
@@ -217,7 +226,7 @@
                     <td>{{ $p->company->name }}</td>
                     <td>{{ $p->start_date->format('d/m/Y') }}</td>
                     <td>{{ $p->end_date->format('d/m/Y') }}</td>
-                    <td><span class="badge bg-secondary">{{ ucfirst($p->status) }}</span></td>
+                    <td><span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
                     <td><a href="{{ route('practices.show', $p) }}" class="btn btn-sm btn-outline-primary">Ver</a></td>
                 </tr>
             @empty

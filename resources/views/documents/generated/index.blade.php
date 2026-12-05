@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Listado de documentos del informe con su estado y acciones. --}}
 @section('title', 'Documentos del informe')
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,10 +10,12 @@
     <a href="{{ route('practices.show', $practice) }}" class="btn btn-outline-secondary btn-sm">Volver a la práctica</a>
 </div>
 
+{{-- Explicación del flujo de documentos. --}}
 <div class="alert alert-info small">
     <i class="bi bi-info-circle"></i> Los 10 formatos son los documentos Word originales. El estudiante los edita en línea con ONLYOFFICE, sin cambiar el diseño, y luego los envía al tutor académico. El informe sigue los 16 pasos en orden: solo el paso actual está habilitado. La carátula se identifica como <strong>0.1</strong> y es complementaria.
 </div>
 
+{{-- Aviso de impresión aprobada. --}}
 @if ($practice->print_approved_at)
     <div class="alert alert-success">
         <i class="bi bi-check-circle"></i> <strong>Impresión aprobada.</strong>
@@ -20,6 +23,7 @@
     </div>
 @endif
 
+{{-- Control del coordinador y aprobación de impresión. --}}
 @if (auth()->user()->isAdmin())
     <div class="card mb-3">
         <div class="card-body">
@@ -48,6 +52,7 @@
     </div>
 @endif
 
+{{-- Tarjetas de cada documento generado. --}}
 <div class="row g-3">
     @foreach ($templates as $type => $template)
         @php
@@ -92,12 +97,14 @@
                         @endif
                     </p>
 
+                    {{-- Observaciones del tutor. --}}
                     @if ($record?->observations)
                         <div class="alert alert-warning small py-2 mb-2">
                             <strong>Observaciones del tutor:</strong><br>{{ $record->observations }}
                         </div>
                     @endif
 
+                    {{-- Carga de la versión firmada. --}}
                     @if ($stepKey && \App\Models\PracticeRequirement::keyForTemplate($type) && $practice->requirements()->where('key', $stepKey)->first()?->requiresSignedScan())
                         @php $signatureRequirement = $practice->requirements()->where('key', $stepKey)->first(); @endphp
                         <div class="border rounded p-2 mb-2 bg-light">
@@ -133,6 +140,7 @@
                         </div>
                     @endif
 
+                    {{-- Acciones disponibles según el estado y el rol. --}}
                     <div class="d-flex flex-wrap gap-2 mt-2">
                         <a href="{{ route('generated.preview', [$practice, $type]) }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-eye"></i> Vista previa
@@ -168,6 +176,7 @@
                         @endif
                     </div>
 
+                    {{-- Formulario de observaciones del coordinador. --}}
                     @if (auth()->user()->isAdmin() && ! $practice->print_approved_at && $record?->status === 'visto_bueno' && ! $record?->isApprovedForPrint())
                         <form action="{{ route('generated.observe', [$practice, $type]) }}" method="POST" class="border rounded p-2 mt-3">
                             @csrf

@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Archivo adjunto de una práctica (documentos subidos por el estudiante).
+ */
 class Document extends Model
 {
     use HasFactory;
@@ -14,6 +17,7 @@ class Document extends Model
         'file_name', 'mime_type', 'size_bytes',
     ];
 
+    // Práctica a la que pertenece el documento.
     public function practice()
     {
         return $this->belongsTo(Practice::class);

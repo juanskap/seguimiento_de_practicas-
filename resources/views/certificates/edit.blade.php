@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Edición de los datos de un certificado emitido (administración). --}}
 @section('title', 'Editar certificado')
 @section('content')
 <div class="row justify-content-center">
@@ -10,6 +11,7 @@
         </div>
         <div class="card-body">
             <p class="small text-muted">Completa la información con los datos definitivos de cada estudiante. Al guardar se regeneran el QR y el PDF.</p>
+            {{-- Formulario con los datos editables del certificado. --}}
             <form method="POST" action="{{ route('certificates.update', $certificate) }}">
                 @csrf @method('PUT')
                 <div class="row">
@@ -29,6 +31,7 @@
                     <div class="col-md-6 mb-3"><label class="form-label">Cargo de quien emite</label><input type="text" class="form-control" name="issuer_position" value="{{ old('issuer_position', $certificate->issuer_position) }}"></div>
                     <div class="col-12 mb-3"><label class="form-label">Texto del certificado</label><textarea class="form-control" name="institute_text" rows="3">{{ old('institute_text', $certificate->institute_text) }}</textarea></div>
                 </div>
+                {{-- Botones para guardar y regenerar o cancelar. --}}
                 <button class="btn btn-primary">Guardar y regenerar PDF</button>
                 <a href="{{ route('certificates.show', $certificate) }}" class="btn btn-secondary">Cancelar</a>
             </form>

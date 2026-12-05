@@ -5,21 +5,28 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Estudiante: datos académicos y personales asociados a una cuenta de usuario.
+ * Un estudiante puede tener varias prácticas (tercero y cuarto semestre).
+ */
 class Student extends Model
 {
     use HasFactory;
 
+    // Campos que se pueden guardar masivamente desde el registro o el panel.
     protected $fillable = [
         'user_id', 'student_code', 'document_type', 'document_number',
         'phone', 'address', 'career', 'period', 'parallel',
         'cycle',
     ];
 
+    // Cuenta de acceso del estudiante.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    // Prácticas/postulaciones del estudiante (una por semestre).
     public function practices()
     {
         return $this->hasMany(Practice::class);
@@ -30,6 +37,10 @@ class Student extends Model
         return $this->user->name;
     }
 
+    /**
+     * Genera el siguiente código de estudiante: EST-AAAA-0001, 0002, ...
+     * Toma el número más alto de cualquier código existente para continuar la serie.
+     */
     public static function generateCode(): string
     {
         $year = now()->year;

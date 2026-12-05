@@ -1,20 +1,24 @@
 @extends('layouts.app')
+{{-- Registro de un avance de horas para una práctica (estudiante o administración). --}}
 @section('title', 'Registrar avance')
 @section('content')
 <div class="row justify-content-center">
 <div class="col-md-8">
+    {{-- Tarjeta con el formulario de avance. --}}
     <div class="card">
         <div class="card-header">
             <h5 class="mb-0">Registrar avance · {{ $stage->label() }}</h5>
             <small class="text-muted">Práctica {{ $practice->code }} · Faltan {{ $stage->pendingHours() }} horas</small>
         </div>
         <div class="card-body">
+            {{-- Indicaciones para registrar las horas. --}}
             <div class="alert alert-info small py-2">
                 <i class="bi bi-info-circle"></i> Registra solo la actividad, la fecha y las horas de ingreso y salida.
                 Las horas se calculan automáticamente y el avance queda registrado para la bitácora; la firma y revisión se hacen después en el documento completo.
                 <br>Si tu jornada es de <strong>8:00 a 12:00</strong> y de <strong>14:00 a 18:00</strong>, registra <strong>dos avances con la misma fecha</strong>: uno por la mañana y otro por la tarde. Así se conserva el formato original de la bitácora.
                 <br>También puedes registrar solo las horas realmente trabajadas; por ejemplo, de <strong>8:00 a 10:00</strong> serían <strong>2 h</strong>. El horario es referencial, no obligatorio.
             </div>
+            {{-- Formulario con fecha, horario y actividad. --}}
             <form method="POST" action="{{ route('advances.store', [$practice, $stage]) }}">
                 @csrf
                 <div class="row">
@@ -47,6 +51,7 @@
 </div>
 </div>
 @endsection
+{{-- Cálculo automático de las horas trabajadas. --}}
 @push('scripts')
 <script>
 function calculateHours() {

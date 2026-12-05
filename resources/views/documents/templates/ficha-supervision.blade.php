@@ -1,12 +1,15 @@
+{{-- Formato de ficha de supervisión del estudiante. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Ficha de Supervisión del Estudiante', 'code' => $code])
 
 <p><strong>FECHA DE SUPERVISIÓN:</strong> {{ $institute['city'] }}, {{ $input['date'] }}</p>
 
+{{-- Datos de la empresa y la práctica. --}}
 <table>
     <tr><td class="label">Nombre de la empresa u organización</td><td>{{ $company->name }}</td></tr>
     <tr><td class="label">Nombre del gerente o propietario</td><td>{{ $company->legal_representative ?: ($companyTutor?->displayName() ?: '—') }}</td></tr>
@@ -19,6 +22,7 @@
     <tr><td class="label">Total de horas prácticas a la fecha</td><td>{{ $input['hours_to_date'] }}</td></tr>
 </table>
 
+{{-- Demostraciones observadas y valoración. --}}
 <h3>DEMOSTRACIONES OBSERVADAS</h3>
 <table>
     <thead><tr><th>Demostración</th><th class="center">Insuficiente (1)</th><th class="center">Satisfactorio (2)</th><th class="center">Buena (3)</th><th class="center">Muy buena (4)</th><th class="center">Excelente (5)</th></tr></thead>
@@ -40,6 +44,7 @@
     </tbody>
 </table>
 
+{{-- Calificación cualitativa, sugerencias y firmas. --}}
 <p><strong>CALIFICACIÓN CUALITATIVA:</strong> {{ $input['qualitative'] }}</p>
 <p><strong>Sugerencias:</strong> {{ $input['suggestions'] }}</p>
 

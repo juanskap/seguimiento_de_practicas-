@@ -1,10 +1,13 @@
+{{-- Formato de la bitácora de avances del estudiante. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Bitácora del Estudiante · Formación Práctica en el Entorno Laboral Real', 'code' => $code])
 
+{{-- Datos del estudiante, la empresa y los tutores. --}}
 <table>
     <tr>
         <td class="label">Apellidos y nombres</td><td>{{ $student->user->name }}</td>
@@ -23,6 +26,7 @@
     </tr>
 </table>
 
+{{-- Tabla de actividades y horas registradas. --}}
 <table>
     <thead>
     <tr>

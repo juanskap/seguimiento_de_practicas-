@@ -1,10 +1,13 @@
+{{-- Formato de seguimiento y control de la práctica. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Hoja de Seguimiento de Proceso de Formación Práctica en el Entorno Laboral Real', 'code' => $code])
 
+{{-- Datos del estudiante y la empresa. --}}
 <h3>DATOS DEL ESTUDIANTE</h3>
 <table>
     <tr><td class="label">Apellidos y nombres</td><td>{{ $student->user->name }}</td></tr>
@@ -19,6 +22,7 @@
     <tr><td class="label">Teléfono</td><td>{{ $company->phone ?: '—' }}</td></tr>
 </table>
 
+{{-- Datos adicionales y tutores. --}}
 <h3>DATOS ADICIONALES</h3>
 <table>
     <tr><td class="label">Nombre del tutor académico</td><td>{{ $academicTutor?->user?->name ?: '—' }}</td></tr>
@@ -26,6 +30,7 @@
     <tr><td class="label">Fecha de inicio / fin</td><td>{{ $practice->start_date->format('d/m/Y') }} / {{ $practice->end_date->format('d/m/Y') }}</td></tr>
 </table>
 
+{{-- Visitas de seguimiento. --}}
 <h3>VISITAS DE SEGUIMIENTO</h3>
 <table>
     <thead><tr><th style="width: 8%;">N°</th><th style="width: 18%;">Fecha</th><th>Actividad realizada</th></tr></thead>
@@ -43,6 +48,7 @@
     </tbody>
 </table>
 
+{{-- Firmas de los responsables. --}}
 <table class="signatures">
     <tr>
         <td><div class="line">{{ $companyTutor?->displayName() ?? '—' }}<br><span class="small">Tutor empresarial</span></div></td>

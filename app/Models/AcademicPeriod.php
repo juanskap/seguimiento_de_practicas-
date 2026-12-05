@@ -5,15 +5,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Periodo referencial de prácticas por semestre.
+ * Sirve para avisar si una postulación queda fuera de fechas, pero no bloquea.
+ */
 class AcademicPeriod extends Model
 {
     use HasFactory;
 
+    // Etiquetas de los semestres disponibles.
     public const SEMESTERS = [
         'tercero' => 'Tercer semestre (96 h)',
         'cuarto' => 'Cuarto semestre (144 h)',
     ];
 
+    // Datos del periodo: semestre, etiqueta, rango y estado.
     protected $fillable = [
         'label', 'semester', 'start_date', 'end_date', 'is_active',
     ];
@@ -24,6 +30,7 @@ class AcademicPeriod extends Model
         'is_active' => 'boolean',
     ];
 
+    // Periodo activo de un semestre concreto (tercero/cuarto).
     public static function forSemester(string $semester): ?self
     {
         return static::where('semester', $semester)
@@ -32,6 +39,7 @@ class AcademicPeriod extends Model
             ->first();
     }
 
+    // Periodos activos indexados por semestre (para mostrar en el formulario).
     public static function activeMap()
     {
         return static::where('is_active', true)

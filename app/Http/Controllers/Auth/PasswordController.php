@@ -9,13 +9,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
+/**
+ * Recuperación y cambio de contraseña para todos los usuarios.
+ * Incluye el enlace por correo y el cambio estando con sesión iniciada.
+ */
 class PasswordController extends Controller
 {
+    // Formulario "olvidé mi contraseña".
     public function showForgotForm()
     {
         return view('auth.forgot-password');
     }
 
+    // Envía el enlace de recuperación al correo indicado.
     public function sendResetLink(Request $request)
     {
         $request->validate([
@@ -42,6 +48,7 @@ class PasswordController extends Controller
         ])->onlyInput('email');
     }
 
+    // Formulario para definir la nueva contraseña desde el enlace del correo.
     public function showResetForm(Request $request, string $token)
     {
         return view('auth.reset-password', [
@@ -50,6 +57,7 @@ class PasswordController extends Controller
         ]);
     }
 
+    // Valida el token y guarda la nueva contraseña.
     public function reset(Request $request)
     {
         $request->validate([
@@ -82,11 +90,13 @@ class PasswordController extends Controller
             ])->withInput($request->only('email'));
     }
 
+    // Formulario de cambio de contraseña para un usuario conectado.
     public function showChangeForm()
     {
         return view('auth.change-password');
     }
 
+    // Verifica la contraseña actual y guarda la nueva.
     public function updatePassword(Request $request)
     {
         $request->validate([

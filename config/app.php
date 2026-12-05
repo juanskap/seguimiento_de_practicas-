@@ -6,12 +6,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Name
+    | Nombre de la Aplicación
     |--------------------------------------------------------------------------
     |
-    | This value is the name of your application. This value is used when the
-    | framework needs to place the application's name in a notification or
-    | any other location as required by the application or its packages.
+    | Este es el nombre de tu aplicación. Este valor se usa cuando el
+    | el framework necesita colocar el nombre de la aplicación en una notificación o
+    | cualquier otra ubicación según sea necesario por la aplicación o sus paquetes.
     |
     */
 
@@ -19,12 +19,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Environment
+    | Entorno de la Aplicación
     |--------------------------------------------------------------------------
     |
-    | This value determines the "environment" your application is currently
-    | running in. This may determine how you prefer to configure various
-    | services the application utilizes. Set this in your ".env" file.
+    | Este valor determina el "entorno" en el que está actualmente
+    | en el que se ejecuta. Esto puede determinar cómo prefieras configurar varios
+    | los servicios que utiliza la aplicación. Configúralo en tu archivo ".env".
     |
     */
 
@@ -32,12 +32,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Debug Mode
+    | Modo Depuración de la Aplicación
     |--------------------------------------------------------------------------
     |
-    | When your application is in debug mode, detailed error messages with
-    | stack traces will be shown on every error that occurs within your
-    | application. If disabled, a simple generic error page is shown.
+    | Cuando tu aplicación está en modo depuración, mensajes de error detallados con
+    | rastros de pila se mostrarán en cada error que ocurra dentro de tu
+    | aplicación. Si está desactivado, se muestra una página de error genérica simple.
     |
     */
 
@@ -45,12 +45,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application URL
+    | URL de la Aplicación
     |--------------------------------------------------------------------------
     |
-    | This URL is used by the console to properly generate URLs when using
-    | the Artisan command line tool. You should set this to the root of
-    | your application so that it is used when running Artisan tasks.
+    | Esta URL se usa por la consola para generar URLs correctamente al usar
+    | la herramienta de línea de comandos Artisan. Debes configurarla en la raíz de
+    | tu aplicación de modo que se use al ejecutar tareas de Artisan.
     |
     */
 
@@ -60,12 +60,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Application Timezone
+    | Zona Horaria de la Aplicación
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. We have gone
-    | ahead and set this to a sensible default for you out of the box.
+    | Aquí puedes especificar la zona horaria predeterminada de tu aplicación, que
+    | se usará por las funciones PHP de fecha y hora. Hemos ido
+    | y lo hemos anticipado a un valor razonable por defecto.
     |
     */
 

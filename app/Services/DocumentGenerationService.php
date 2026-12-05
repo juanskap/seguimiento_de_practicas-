@@ -95,16 +95,19 @@ class DocumentGenerationService
         ],
     ];
 
+    // Catálogo de las 10 plantillas disponibles.
     public static function templates(): array
     {
         return self::TEMPLATES;
     }
 
+    // Indica si el tipo de documento existe.
     public static function exists(string $type): bool
     {
         return array_key_exists($type, self::TEMPLATES);
     }
 
+    // Valores iniciales sugeridos para cada documento según la práctica.
     public function defaults(Practice $practice, string $type): array
     {
         $practice->loadMissing([
@@ -155,6 +158,7 @@ class DocumentGenerationService
         ];
     }
 
+    // Arma todos los datos que usan las vistas de los documentos.
     public function data(Practice $practice, string $type, array $input = []): array
     {
         $practice->loadMissing([
@@ -346,6 +350,7 @@ class DocumentGenerationService
         ]);
     }
 
+    // Devuelve el PDF del documento (convierte el Word o usa el guardado).
     public function pdf(Practice $practice, string $type, array $input = [], ?GeneratedDocument $record = null): string
     {
         if (! self::exists($type)) {
@@ -362,6 +367,7 @@ class DocumentGenerationService
         return $this->convertToPdf($docx);
     }
 
+    // Devuelve el archivo Word editable.
     public function word(Practice $practice, string $type, array $input = [], ?GeneratedDocument $record = null): string
     {
         if (! self::exists($type)) {
@@ -375,6 +381,7 @@ class DocumentGenerationService
         return $this->docx($practice, $type, $input);
     }
 
+    // Nombre del archivo PDF para descargar.
     public function fileName(Practice $practice, string $type): string
     {
         $name = Str::slug($this->studentName($practice) . '-' . self::TEMPLATES[$type]['label']);
@@ -382,16 +389,19 @@ class DocumentGenerationService
         return $name . '.pdf';
     }
 
+    // Nombre del archivo Word para descargar.
     public function wordFileName(Practice $practice, string $type): string
     {
         return pathinfo($this->fileName($practice, $type), PATHINFO_FILENAME) . '.docx';
     }
 
+    // Nombre completo del estudiante (o un texto genérico).
     public function studentName(Practice $practice): string
     {
         return $practice->student?->user?->name ?? 'estudiante';
     }
 
+    // Ruta interna del Word editable del documento.
     private function editorFilePath(Practice $practice, GeneratedDocument $record, string $type): string
     {
         return 'generated_documents/' . $practice->id . '/' . $type . '_' . $record->id . '.docx';
@@ -509,6 +519,7 @@ class DocumentGenerationService
         return $values;
     }
 
+    // Reemplaza los marcadores ${campo} del Word por los valores reales.
     private function replacePlaceholders(string $xml, array $values): string
     {
         foreach ($values as $key => $value) {
@@ -521,6 +532,7 @@ class DocumentGenerationService
         return preg_replace('/\$\{[a-z_]+\}/', '', $xml) ?? $xml;
     }
 
+    // Convierte un texto con saltos de línea en un arreglo de líneas.
     private function lines($value): array
     {
         if (is_array($value)) {
@@ -534,6 +546,7 @@ class DocumentGenerationService
             ->all();
     }
 
+    // Formatea una fecha larga en español (ej.: 05 de diciembre de 2026).
     private function longDate($date): string
     {
         Carbon::setLocale('es');
@@ -541,6 +554,7 @@ class DocumentGenerationService
         return Carbon::parse($date)->translatedFormat('d \\d\\e F \\d\\e Y');
     }
 
+    // Convierte el Word a PDF con LibreOffice en modo oculto.
     private function convertToPdf(string $docx): string
     {
         $binary = config('onlyoffice.libreoffice');
@@ -585,6 +599,7 @@ class DocumentGenerationService
         return $pdf;
     }
 
+    // Borra una carpeta temporal con todo su contenido.
     private function deleteDirectory(string $directory): void
     {
         if (! is_dir($directory)) {
@@ -601,6 +616,7 @@ class DocumentGenerationService
         @rmdir($directory);
     }
 
+    // Avances que cuentan para los documentos (registrados/aprobados).
     private function advances(Practice $practice): Collection
     {
         return $practice->stages->flatMap(fn ($stage) => $stage->advances)

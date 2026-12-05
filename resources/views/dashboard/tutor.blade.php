@@ -1,22 +1,25 @@
 @extends('layouts.app')
+ {{-- Panel del tutor con sus prácticas asignadas y avances pendientes. --}}
 @section('title', 'Panel del tutor')
 
 @section('content')
 <h1 class="h3 mb-4"><i class="bi bi-person-check text-primary me-2"></i> Panel del tutor</h1>
 
+ {{-- Aviso de avances por revisar. --}}
 @if ($pending > 0)
     <div class="alert alert-warning">
         <i class="bi bi-clock-history"></i> Tienes <strong>{{ $pending }}</strong> avance(s) por revisar.
     </div>
 @endif
 
+ {{-- Tarjetas de prácticas asignadas. --}}
 <div class="row g-3">
 @forelse ($practices as $p)
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between">
                 <strong>{{ $p->student->user->name }}</strong>
-                <span class="badge bg-secondary">{{ ucfirst($p->status) }}</span>
+                <span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span>
             </div>
             <div class="card-body">
                 <p class="mb-1"><strong>Empresa:</strong> {{ $p->company->name }}</p>

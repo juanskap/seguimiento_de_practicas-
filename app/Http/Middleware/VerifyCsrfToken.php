@@ -7,7 +7,8 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
 class VerifyCsrfToken extends Middleware
 {
     /**
-     * The URIs that should be excluded from CSRF verification.
+     * Rutas excluidas de la verificación CSRF.
+     * El callback de ONLYOFFICE viene de un servicio externo y trae su propio token.
      *
      * @var array<int, string>
      */

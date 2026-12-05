@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Formulario compartido para crear o editar una empresa. --}}
 @section('title', isset($company) ? 'Editar empresa' : 'Nueva empresa')
 @section('content')
 <div class="row justify-content-center">
@@ -9,6 +10,7 @@
             <form method="POST" action="{{ isset($company) ? route('companies.update', $company) : route('companies.store') }}">
                 @csrf
                 @if (isset($company)) @method('PUT') @endif
+                {{-- Datos generales de la empresa. --}}
                 <div class="mb-3"><label class="form-label">Nombre</label><input type="text" class="form-control" name="name" value="{{ old('name', $company->name ?? '') }}" required></div>
                 <div class="row">
                     <div class="col-md-6 mb-3"><label class="form-label">RUC</label><input type="text" class="form-control" name="ruc" value="{{ old('ruc', $company->ruc ?? '') }}"></div>
@@ -17,21 +19,24 @@
                     <div class="col-md-6 mb-3"><label class="form-label">Sitio web</label><input type="text" class="form-control" name="website" value="{{ old('website', $company->website ?? '') }}"></div>
                 </div>
                 <div class="mb-3"><label class="form-label">Dirección</label><textarea class="form-control" name="address" rows="2">{{ old('address', $company->address ?? '') }}</textarea></div>
+                {{-- Ubicación y actividad económica. --}}
                 <div class="row">
                     <div class="col-md-6 mb-3"><label class="form-label">Cantón</label><input type="text" class="form-control" name="canton" value="{{ old('canton', $company->canton ?? '') }}"></div>
                     <div class="col-md-6 mb-3"><label class="form-label">Provincia</label><input type="text" class="form-control" name="province" value="{{ old('province', $company->province ?? '') }}"></div>
                 </div>
                 <div class="mb-3"><label class="form-label">Actividad económica</label><textarea class="form-control" name="economic_activity" rows="2">{{ old('economic_activity', $company->economic_activity ?? '') }}</textarea></div>
                 <div class="mb-3"><label class="form-label">Representante legal / gerente</label><input type="text" class="form-control" name="legal_representative" value="{{ old('legal_representative', $company->legal_representative ?? '') }}"></div>
+                {{-- Cupo máximo de estudiantes. --}}
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Cupo máximo de estudiantes</label>
-                        <input type="number" class="form-control" name="capacity" min="1" max="10" value="{{ old('capacity', $company->capacity ?? 3) }}" required>
-                        <div class="form-text">Cupo simultáneo por empresa. Se libera cuando la práctica se completa o se rechaza.</div>
+                        <input type="number" class="form-control" name="capacity" min="1" max="3" value="{{ old('capacity', $company->capacity ?? 3) }}" required>
+                        <div class="form-text">Máximo 3 estudiantes simultáneos por empresa. Se libera cuando la práctica se completa o se rechaza.</div>
                     </div>
                 </div>
 
                 <hr>
+                {{-- Supervisor o tutor empresarial. --}}
                 <h6 class="text-muted">Supervisor / tutor empresarial</h6>
                 <p class="text-muted small">Se declara aquí al registrarse la empresa del convenio. No tiene cuenta de acceso; sus datos se usan en los documentos y certificados.</p>
                 <div class="row">
@@ -43,6 +48,7 @@
                 </div>
 
                 <hr>
+                {{-- Convenio de prácticas. --}}
                 <h6 class="text-muted">Convenio de prácticas</h6>
                 <div class="mb-3">
                     <label class="form-label">Estado del convenio</label>
@@ -59,6 +65,7 @@
                 </div>
                 <div class="mb-3"><label class="form-label">Observaciones del convenio</label><textarea class="form-control" name="agreement_notes" rows="2">{{ old('agreement_notes', $company->agreement_notes ?? '') }}</textarea></div>
 
+                {{-- Estado activo y acciones del formulario. --}}
                 <div class="mb-3 form-check">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1" {{ old('is_active', $company->is_active ?? true) ? 'checked' : '' }}>

@@ -10,8 +10,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Registro público de estudiantes (/registro).
+ * Crea la cuenta y asigna automáticamente el código de estudiante.
+ */
 class RegisterController extends Controller
 {
+    // Muestra el formulario con una vista previa del próximo código.
     public function showRegistrationForm()
     {
         return view('auth.register', [
@@ -19,6 +24,7 @@ class RegisterController extends Controller
         ]);
     }
 
+    // Valida los datos, crea usuario + estudiante y deja la sesión iniciada.
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -38,6 +44,7 @@ class RegisterController extends Controller
             'document_number.unique' => 'Ya existe una cuenta con esta cédula. Cada estudiante solo puede tener una cuenta.',
         ]);
 
+        // Se guardan usuario y estudiante en una sola transacción.
         $student = DB::transaction(function () use ($data) {
             $user = User::create([
                 'name' => $data['name'],

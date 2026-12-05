@@ -10,12 +10,18 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Registro de avances (horas de práctica).
+ * El estudiante anota actividad, fecha y horas; el sistema calcula las horas.
+ */
 class AdvanceController extends Controller
 {
+    // Servicio que genera el certificado cuando la fase se completa.
     public function __construct(private CertificateService $certificates)
     {
     }
 
+    // Formulario para registrar un nuevo avance en una fase.
     public function create(Practice $practice, PracticeStage $stage)
     {
         $this->authorizeStage($practice, $stage);
@@ -31,6 +37,7 @@ class AdvanceController extends Controller
         return view('advances.create', compact('practice', 'stage'));
     }
 
+    // Guarda el avance, calcula las horas y actualiza el estado de la fase.
     public function store(Request $request, Practice $practice, PracticeStage $stage)
     {
         $this->authorizeStage($practice, $stage);
@@ -88,6 +95,7 @@ class AdvanceController extends Controller
         return redirect()->route('practices.show', $practice)->with('status', 'Avance registrado correctamente.');
     }
 
+    // Aprueba un avance del flujo anterior (deja de ser necesario en el flujo nuevo).
     public function approve(Advance $advance)
     {
         $this->authorizeStage($advance->stage->practice, $advance->stage);
@@ -106,6 +114,7 @@ class AdvanceController extends Controller
         return back()->with('status', 'Avance aprobado.');
     }
 
+    // Rechaza un avance para que no cuente en las horas.
     public function reject(Advance $advance)
     {
         $this->authorizeStage($advance->stage->practice, $advance->stage);
@@ -119,6 +128,7 @@ class AdvanceController extends Controller
         return back()->with('status', 'Avance rechazado.');
     }
 
+    // Elimina un avance y recalcula las horas de la fase.
     public function destroy(Advance $advance)
     {
         $user = Auth::user();
@@ -138,6 +148,7 @@ class AdvanceController extends Controller
      * Si la parte ya está completa y el coordinador aprobó la impresión,
      * se genera su certificado (96 h o 144 h según corresponda).
      */
+    // Si ya se completaron las horas y la impresión está aprobada, genera el certificado.
     private function maybeIssueCertificate(PracticeStage $stage): void
     {
         $stage->refresh();
@@ -147,6 +158,7 @@ class AdvanceController extends Controller
         }
     }
 
+    // Marca la práctica como completada cuando horas y checklist están listos.
     private function maybeCompletePractice(Practice $practice): void
     {
         // Las horas permiten cerrar la fase, pero la práctica termina cuando
@@ -156,6 +168,7 @@ class AdvanceController extends Controller
         }
     }
 
+    // Valida que la fase pertenezca a la práctica y que el usuario tenga acceso.
     private function authorizeStage(Practice $practice, PracticeStage $stage): void
     {
         if ($stage->practice_id !== $practice->id) {

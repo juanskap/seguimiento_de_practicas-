@@ -5,10 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Company;
 use Illuminate\Http\Request;
 
+/**
+ * Gestión de empresas: datos, convenio, capacidad y supervisor empresarial.
+ * Solo el admin/coordinador entra a este módulo.
+ */
 class CompanyController extends Controller
 {
+    // Estados posibles del convenio con la empresa.
     private const AGREEMENT_STATUSES = ['firmado', 'en_proceso', 'sin_convenio'];
 
+    // Lista las empresas y permite filtrar por estado del convenio.
     public function index(Request $request)
     {
         $status = $request->get('agreement_status');
@@ -23,11 +29,13 @@ class CompanyController extends Controller
         return view('companies.index', compact('companies', 'status'));
     }
 
+    // Formulario de nueva empresa.
     public function create()
     {
         return view('companies.create');
     }
 
+    // Guarda la empresa y su supervisor empresarial.
     public function store(Request $request)
     {
         $data = $request->validate($this->rules());
@@ -37,11 +45,13 @@ class CompanyController extends Controller
         return redirect()->route('companies.index')->with('status', 'Empresa registrada.');
     }
 
+    // Formulario de edición de la empresa.
     public function edit(Company $company)
     {
         return view('companies.edit', compact('company'));
     }
 
+    // Actualiza los datos de la empresa y su supervisor.
     public function update(Request $request, Company $company)
     {
         $data = $request->validate($this->rules($company));
@@ -51,6 +61,7 @@ class CompanyController extends Controller
         return redirect()->route('companies.index')->with('status', 'Empresa actualizada.');
     }
 
+    // Elimina la empresa solo si no tiene prácticas asociadas.
     public function destroy(Company $company)
     {
         if ($company->practices()->exists()) {
@@ -63,6 +74,7 @@ class CompanyController extends Controller
         return redirect()->route('companies.index')->with('status', 'Empresa eliminada.');
     }
 
+    // Reglas de validación de la empresa y su supervisor.
     private function rules(?Company $company = null): array
     {
         return [
@@ -80,7 +92,8 @@ class CompanyController extends Controller
             'agreement_number' => ['nullable', 'string', 'max:50'],
             'agreement_date' => ['nullable', 'date'],
             'agreement_notes' => ['nullable', 'string'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:10'],
+            // Requisito del instituto: máximo 3 estudiantes simultáneos por empresa.
+            'capacity' => ['required', 'integer', 'min:1', 'max:3'],
             'is_active' => ['boolean'],
 
             'supervisor_name' => ['nullable', 'string', 'max:255', 'required_if:agreement_status,firmado'],
@@ -96,6 +109,7 @@ class CompanyController extends Controller
         ];
     }
 
+    // Crea o actualiza el supervisor empresarial (sin cuenta de acceso).
     private function syncSupervisor(Company $company, array $data): void
     {
         $values = [

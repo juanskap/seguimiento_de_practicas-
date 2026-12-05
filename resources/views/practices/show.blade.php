@@ -1,6 +1,8 @@
 @extends('layouts.app')
+{{-- Detalle de la práctica con fases, avances, checklist y documentos. --}}
 @section('title', 'Práctica ' . $practice->code)
 @section('content')
+{{-- Permisos calculados para el checklist y las cargas. --}}
 @php
     $canMarkChecklist = auth()->user()->isSystemAdmin()
         || (auth()->user()->isAcademicTutor() && $practice->academic_tutor_id === auth()->user()->tutor?->id);
@@ -8,10 +10,11 @@
         || (auth()->user()->isStudent() && $practice->student_id === auth()->user()->student?->id)
         || (auth()->user()->isAcademicTutor() && $practice->academic_tutor_id === auth()->user()->tutor?->id);
 @endphp
+{{-- Encabezado con estado y acciones según el rol. --}}
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
         <h1 class="h3 mb-1">{{ $practice->code }}</h1>
-        <span class="badge bg-{{ $practice->status === 'completada' ? 'success' : ($practice->status === 'en_curso' ? 'primary' : 'secondary') }}">{{ ucfirst($practice->status) }}</span>
+        <span class="badge bg-{{ $practice->status === 'completada' ? 'success' : ($practice->status === 'en_curso' ? 'primary' : 'secondary') }}">{{ ucfirst(str_replace('_', ' ', $practice->status)) }}</span>
         @if ($practice->semester)
             <span class="badge bg-info text-dark">{{ $practice->semesterLabel() }}</span>
         @endif
@@ -34,6 +37,7 @@
     </div>
 </div>
 
+{{-- Aviso de fechas fuera del periodo referencial. --}}
 @if ($outsidePeriod)
     <div class="alert alert-warning small">
         <i class="bi bi-exclamation-triangle"></i> Esta postulación tiene fechas fuera del periodo referencial de <strong>{{ $period->semesterLabel() }}</strong> ({{ $period->dateRangeLabel() }}). Se registró normalmente, pero las horas pueden no cuadrar con el semestre.
@@ -42,6 +46,7 @@
 
 <div class="row g-3">
     <div class="col-md-8">
+        {{-- Datos generales de la práctica. --}}
         <div class="card mb-3">
             <div class="card-header"><h5 class="mb-0">Datos de la práctica</h5></div>
             <div class="card-body">
@@ -65,6 +70,7 @@
             </div>
         </div>
 
+        {{-- Fases, avances y certificados. --}}
         <h2 class="h5 mb-3"><i class="bi bi-clipboard2-check text-primary me-2"></i> Fases, avances y certificados</h2>
         @foreach ($practice->stages as $stage)
             @php $stageCertificate = $practice->certificateFor($stage->stage); @endphp
@@ -83,6 +89,7 @@
                         </div>
                     </div>
 
+                    {{-- Certificado emitido o pendiente de la fase. --}}
                     @if ($stageCertificate)
                         <div class="alert alert-success d-flex justify-content-between align-items-center py-2 small">
                             <span><i class="bi bi-award"></i> Certificado de {{ $stage->required_hours }} h emitido: <strong>{{ $stageCertificate->code }}</strong></span>
@@ -112,6 +119,7 @@
                         </a>
                     @endif
 
+                    {{-- Avances registrados en la fase. --}}
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0">
                             <thead><tr><th>Fecha</th><th>Ingreso</th><th>Salida</th><th>Actividad</th><th>Horas</th><th>Estado</th><th></th></tr></thead>
@@ -152,6 +160,7 @@
             </div>
         @endforeach
 
+        {{-- Checklist del informe de prácticas. --}}
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Checklist del informe de prácticas</h5>
@@ -164,6 +173,7 @@
                 @if ($checklistSteps->isEmpty())
                     <p class="text-muted small mb-0">No hay requisitos registrados para esta práctica.</p>
                 @else
+                    {{-- Tabla de requisitos del checklist. --}}
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
                             <thead>
@@ -247,6 +257,7 @@
     </div>
 
     <div class="col-md-4">
+        {{-- Resumen del estado del informe. --}}
         <div class="card mb-3">
             <div class="card-header"><h5 class="mb-0">Estado del informe</h5></div>
             <div class="card-body small">
@@ -273,6 +284,7 @@
             </div>
         </div>
 
+        {{-- Resumen de horas y certificados. --}}
         <div class="card mb-3">
             <div class="card-header"><h5 class="mb-0">Resumen</h5></div>
             <div class="card-body text-center">
@@ -292,7 +304,7 @@
                 @endforeach
                 @if ($practice->isComplete())
                     @if ($practice->print_approved_at)
-                        <div class="alert alert-success mt-3 mb-0 py-2 small">¡Proceso completado! Cada parte tiene su certificado.</div>
+                        <div class="alert alert-success mt-3 mb-0 py-2 small">¡Proceso completado! Cada etapa tiene su certificado.</div>
                     @else
                         <div class="alert alert-warning mt-3 mb-0 py-2 small">Fases completadas. Falta la aprobación de impresión para generar los certificados.</div>
                     @endif
@@ -300,6 +312,7 @@
             </div>
         </div>
 
+        {{-- Documentos y espacios para adjuntos. --}}
         <div class="card" id="adjuntos">
             <div class="card-header"><h5 class="mb-0">Documentos</h5></div>
             <div class="card-body">

@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Perfil del usuario conectado y cambio de foto.
+ */
 class ProfileController extends Controller
 {
+    // Muestra el perfil con los datos de estudiante o tutor.
     public function index(Request $request)
     {
         $user = $request->user()->loadMissing(['student', 'tutor.user', 'tutor.company']);
@@ -14,6 +18,7 @@ class ProfileController extends Controller
         return view('profile.index', compact('user'));
     }
 
+    // Valida y guarda la nueva foto, borrando la anterior.
     public function updateAvatar(Request $request)
     {
         $data = $request->validate([

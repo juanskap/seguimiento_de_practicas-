@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Formulario para establecer una nueva contraseña con el token recibido. --}}
 
 @section('title', 'Restablecer contraseña')
 
@@ -9,6 +10,7 @@
 @endpush
 
 @section('content')
+{{-- Contenedor centrado con la marca institucional. --}}
 <div class="auth-shell">
     <div class="row justify-content-center w-100">
         <div class="col-md-5">
@@ -20,11 +22,13 @@
                 </div>
             </div>
 
+            {{-- Tarjeta con el formulario de nueva contraseña. --}}
             <div class="card auth-card">
                 <div class="card-header text-white text-center">
                     <h4 class="mb-0"><i class="bi bi-key-fill"></i> Nueva contraseña</h4>
                 </div>
                 <div class="card-body">
+                    {{-- Formulario de restablecimiento. --}}
                     <form method="POST" action="{{ route('password.update') }}">
                         @csrf
                         <input type="hidden" name="token" value="{{ $token }}">
@@ -57,6 +61,7 @@
                         </div>
                         <button type="submit" class="btn auth-btn text-white w-100">Guardar contraseña</button>
                     </form>
+                    {{-- Enlace para solicitar otro enlace de recuperación. --}}
                     <hr>
                     <div class="auth-links text-center">
                         <p class="mb-0"><a href="{{ route('password.request') }}">Solicitar otro enlace</a></p>
@@ -68,6 +73,7 @@
 </div>
 @endsection
 
+{{-- Script para mostrar u ocultar las contraseñas. --}}
 @push('scripts')
     @include('auth.partials.password-toggle')
 @endpush

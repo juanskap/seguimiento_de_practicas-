@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Editor en línea del documento Word mediante ONLYOFFICE. --}}
 @section('title', 'Editor en línea · ' . \App\Services\DocumentGenerationService::templates()[$type]['label'])
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -12,18 +13,21 @@
     <a href="{{ $indexUrl }}" class="btn btn-outline-secondary btn-sm">Volver</a>
 </div>
 
+{{-- Indicaciones para guardar y enviar a revisión. --}}
 <div class="alert alert-info small">
     <i class="bi bi-info-circle"></i>
     Estás editando el documento Word original con ONLYOFFICE. Para guardar, cierra el editor o usa el botón
     <strong>Guardar</strong>. Después envíalo a revisión.
 </div>
 
+{{-- Contenedor del editor. --}}
 <div class="card">
     <div class="card-body p-0">
         <div id="onlyoffice-editor" style="width: 100%; height: 78vh;"></div>
     </div>
 </div>
 
+{{-- Acciones para guardar o volver. --}}
 <div class="d-flex flex-wrap gap-2 mt-3">
     <form id="submit-form" action="{{ $submitUrl }}" method="POST">
         @csrf
@@ -35,6 +39,7 @@
 </div>
 @endsection
 
+{{-- Carga del editor y envío del documento. --}}
 @push('scripts')
 <script src="{{ $apiUrl }}"></script>
 <script>

@@ -14,8 +14,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
+/**
+ * Prácticas/postulaciones de los estudiantes.
+ * Lista, crea, edita, aprueba e inicia cada práctica por semestre,
+ * controlando cupos de empresa y permisos por rol.
+ */
 class PracticeController extends Controller
 {
+    // Listado de prácticas agrupadas por estudiante, con filtros de estado.
     public function index(Request $request)
     {
         $filter = $request->get('filter', 'activas');
@@ -40,6 +46,7 @@ class PracticeController extends Controller
         return view('practices.index', compact('practices', 'groupedPractices', 'filter'));
     }
 
+    // Formulario de postulación (solo estudiantes). Muestra empresas con cupo y convenio firmado.
     public function create()
     {
         if (! Auth::user()->isStudent()) {
@@ -57,6 +64,7 @@ class PracticeController extends Controller
         return view('practices.create', compact('companies', 'activePeriods'));
     }
 
+    // Registra la postulación, valida el cupo y avisa si queda fuera del periodo.
     public function store(Request $request)
     {
         if (! Auth::user()->isStudent()) {
@@ -143,6 +151,7 @@ class PracticeController extends Controller
         return $redirect;
     }
 
+    // Detalle de la práctica: fases, avances, documentos, checklist y certificados.
     public function show(Practice $practice)
     {
         $this->authorizePractice($practice);
@@ -167,9 +176,11 @@ class PracticeController extends Controller
         ));
     }
 
+    // Formulario de edición: empresa, tutores, fechas y estado.
     public function edit(Practice $practice)
     {
-        $this->authorizePractice($practice);
+        // Solo la coordinación/admin puede modificar empresa, tutores, fechas y estado.
+        $this->authorizePracticeManagement();
         $companies = Company::where('is_active', true)
             ->where('agreement_status', 'firmado')
             ->orderBy('name')
@@ -189,9 +200,11 @@ class PracticeController extends Controller
         return view('practices.edit', compact('practice', 'companies', 'companyTutors', 'academicTutors'));
     }
 
+    // Actualiza la práctica y sincroniza las fechas de sus fases.
     public function update(Request $request, Practice $practice)
     {
-        $this->authorizePractice($practice);
+        // Solo la coordinación/admin puede modificar empresa, tutores, fechas y estado.
+        $this->authorizePracticeManagement();
 
         $data = $request->validate([
             'company_id' => [
@@ -238,6 +251,7 @@ class PracticeController extends Controller
         return redirect()->route('practices.show', $practice)->with('status', 'Práctica actualizada.');
     }
 
+    // Elimina la práctica (solo admin/coordinador).
     public function destroy(Practice $practice)
     {
         if (! Auth::user()->isAdmin()) {
@@ -249,6 +263,7 @@ class PracticeController extends Controller
         return redirect()->route('practices.index')->with('status', 'Práctica eliminada.');
     }
 
+    // Aprueba la postulación para que luego pueda iniciarse.
     public function approve(Practice $practice)
     {
         if (! Auth::user()->isAdmin()) {
@@ -263,6 +278,7 @@ class PracticeController extends Controller
         return back()->with('status', 'Práctica aprobada.');
     }
 
+    // Inicia la práctica aprobada para habilitar el registro de avances.
     public function start(Practice $practice)
     {
         if (! Auth::user()->isAdmin() || ! in_array($practice->status, ['aprobada', 'en_curso'])) {
@@ -275,6 +291,7 @@ class PracticeController extends Controller
         return back()->with('status', 'Práctica iniciada. Ya se pueden registrar avances.');
     }
 
+    // Copia las fechas de la práctica a sus fases (una o dos según el caso).
     private function syncStageDates(Practice $practice): void
     {
         $stages = $practice->stages()->orderBy('id')->get();
@@ -299,6 +316,15 @@ class PracticeController extends Controller
         }
     }
 
+    // La gestión (editar) queda reservada al admin y al coordinador.
+    private function authorizePracticeManagement(): void
+    {
+        if (! Auth::user()->isAdmin()) {
+            abort(403, 'Solo la coordinación puede editar la práctica.');
+        }
+    }
+
+    // Permite ver la práctica solo al admin, al estudiante dueño o a su tutor académico.
     private function authorizePractice(Practice $practice): void
     {
         $user = Auth::user();

@@ -10,8 +10,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
+/**
+ * Documentos adjuntos de una práctica (archivos subidos por el estudiante).
+ * También alimenta el requisito del checklist cuando corresponde.
+ */
 class DocumentController extends Controller
 {
+    // Sube un documento y lo asocia al requisito si existe.
     public function store(Request $request, Practice $practice)
     {
         $this->authorizePractice($practice);
@@ -50,6 +55,7 @@ class DocumentController extends Controller
         return back()->with('status', 'Documento subido correctamente.');
     }
 
+    // Descarga un documento adjunto.
     public function download(Document $document)
     {
         $this->authorizePractice($document->practice);
@@ -61,6 +67,7 @@ class DocumentController extends Controller
         return Storage::disk('public')->download($document->file_path, $document->file_name);
     }
 
+    // Elimina el archivo y su registro.
     public function destroy(Document $document)
     {
         $this->authorizePractice($document->practice);
@@ -75,6 +82,7 @@ class DocumentController extends Controller
         return back()->with('status', 'Documento eliminado.');
     }
 
+    // Permite el acceso al admin, al estudiante dueño o al tutor asignado.
     private function authorizePractice(Practice $practice): void
     {
         $user = Auth::user();

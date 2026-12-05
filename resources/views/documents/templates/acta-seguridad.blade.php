@@ -1,7 +1,9 @@
+{{-- Formato del acta de seguridad y medios de protección. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Seguridad y Medios de Protección en la Formación Práctica en el Entorno Laboral Real', 'code' => $code])
 
@@ -12,6 +14,7 @@
 integral de riesgos, con el objeto de realizar las orientaciones necesarias para evitar accidentes, mitigar su efecto
 y evitar el contacto con sustancias tóxicas o agentes patógenos durante la formación práctica.</p>
 
+{{-- Hechos y checklist de seguridad. --}}
 <h3>HECHOS</h3>
 <p>Acreditadas las personalidades de los que intervienen, {{ $company->name }} procede a realizar la entrega de la
 información sobre seguridad, medios de protección y gestión integral de riesgos:</p>
@@ -41,6 +44,7 @@ información sobre seguridad, medios de protección y gestión integral de riesg
     </tbody>
 </table>
 
+{{-- Cierre y firmas del acta. --}}
 <h3>CIERRE</h3>
 <p>Para constancia de la lectura de la presente acta, se da por concluida, firmando por propia voluntad los que en ella intervinieron.</p>
 

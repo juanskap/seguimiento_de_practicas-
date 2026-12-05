@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance as Mi
 class PreventRequestsDuringMaintenance extends Middleware
 {
     /**
-     * The URIs that should be reachable while maintenance mode is enabled.
+     * URIs accesibles mientras el modo mantenimiento está activado.
      *
      * @var array<int, string>
      */

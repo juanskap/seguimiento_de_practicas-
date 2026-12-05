@@ -11,8 +11,13 @@ use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Reportes y estadísticas de prácticas.
+ * El coordinador ve todo; el tutor académico solo sus prácticas asignadas.
+ */
 class ReportController extends Controller
 {
+    // Calcula contadores, horas, distribuciones y rankings según el rol.
     public function index()
     {
         $user = Auth::user();

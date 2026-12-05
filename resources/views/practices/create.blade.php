@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Formulario de postulación de prácticas para estudiantes. --}}
 @section('title', 'Nueva postulación')
 @section('content')
 <div class="row justify-content-center">
@@ -6,12 +7,14 @@
     <div class="card">
         <div class="card-header"><h5 class="mb-0">Postulación de prácticas</h5></div>
         <div class="card-body">
+            {{-- Indicaciones sobre las horas por semestre. --}}
             <div class="alert alert-primary small py-2">
                 <i class="bi bi-calendar-range"></i> Cada postulación es independiente:
                 <strong>Tercer semestre = 96 h</strong> y <strong>Cuarto semestre = 144 h</strong>.
                 Elige el semestre que cursas y pon las fechas en que realizas la práctica.
             </div>
 
+            {{-- Periodos referenciales configurados. --}}
             @foreach ($activePeriods as $item)
                 <div class="alert alert-secondary small py-2">
                     <strong>{{ $item->semesterLabel() }}:</strong> {{ $item->dateRangeLabel() }}.
@@ -33,6 +36,7 @@
                 </div>
             @endif
 
+            {{-- Formulario de postulación. --}}
             <form method="POST" action="{{ route('practices.store') }}">
                 @csrf
                 <div class="mb-3">
@@ -71,6 +75,7 @@
                     <label class="form-label">Observaciones (opcional)</label>
                     <textarea class="form-control" name="notes" rows="3">{{ old('notes') }}</textarea>
                 </div>
+                {{-- Aviso de horas según el semestre y botones. --}}
                 <div class="alert alert-info small">
                     <i class="bi bi-info-circle"></i> Esta postulación corresponde a <strong id="hours-help">{{ old('semester') === 'cuarto' ? '144 horas' : '96 horas' }}</strong>. Al completar ese número de horas y aprobar la impresión se emitirá tu certificado.
                 </div>
@@ -81,6 +86,7 @@
     </div>
 </div>
 </div>
+{{-- Actualización dinámica del texto de horas. --}}
 @push('scripts')
 <script>
     const semesterSelect = document.getElementById('semester');

@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Edición de los datos de una práctica (administración). --}}
 @section('title', 'Editar práctica')
 @section('content')
 <div class="row justify-content-center">
@@ -6,6 +7,7 @@
     <div class="card">
         <div class="card-header"><h5 class="mb-0">Editar práctica {{ $practice->code }}</h5></div>
         <div class="card-body">
+            {{-- Formulario de edición. --}}
             <form method="POST" action="{{ route('practices.update', $practice) }}">
                 @csrf @method('PUT')
                 <div class="row">
@@ -52,7 +54,7 @@
                         <label class="form-label">Estado</label>
                         <select class="form-select" name="status">
                             @foreach (['postulada','aprobada','en_curso','completada','rechazada'] as $status)
-                                <option value="{{ $status }}" {{ old('status', $practice->status) === $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
+                                <option value="{{ $status }}" {{ old('status', $practice->status) === $status ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -68,6 +70,7 @@
                         <label class="form-label">Observaciones</label>
                         <textarea class="form-control" name="notes" rows="3">{{ old('notes', $practice->notes) }}</textarea>
                     </div>
+                    {{-- Datos adicionales para los documentos del informe. --}}
                     <div class="col-12"><hr><h6 class="text-muted">Datos para los documentos del informe</h6></div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Hora de entrada</label>
@@ -90,6 +93,7 @@
                         <textarea class="form-control" name="recommendations" rows="4">{{ old('recommendations', $practice->recommendations) }}</textarea>
                     </div>
                 </div>
+                {{-- Botones para guardar o cancelar. --}}
                 <button class="btn btn-primary">Guardar cambios</button>
                 <a href="{{ route('practices.show', $practice) }}" class="btn btn-secondary">Cancelar</a>
             </form>

@@ -1,3 +1,4 @@
+{{-- Layout principal de la aplicación: navegación, alertas y contenido para usuarios autenticados. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,6 +11,7 @@
     @stack('styles')
 </head>
 <body class="@yield('body_class', 'bg-light')">
+    {{-- Navegación visible solo para usuarios autenticados. --}}
     @auth
     <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
@@ -21,6 +23,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="nav">
+                {{-- Enlaces del menú según el rol del usuario. --}}
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i> Panel</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('practices.*', 'advances.*', 'generated.*', 'requirements.*', 'documents.*', 'certificates.*') && ! request()->routeIs('practices.create') ? 'active' : '' }}" href="{{ route('practices.index') }}"><i class="bi bi-clipboard2-check"></i> Prácticas</a></li>
@@ -38,6 +41,7 @@
                     @endif
                 </ul>
                 <ul class="navbar-nav">
+                    {{-- Menú desplegable de cuenta y cierre de sesión. --}}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle p-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="{{ auth()->user()->name }}">
                             @if (auth()->user()->avatarUrl())
@@ -74,9 +78,11 @@
     </nav>
     @endauth
 
+    {{-- Contenido principal con migas de pan y mensajes del sistema. --}}
     <main class="container app-content py-4">
         @include('layouts.partials.breadcrumbs')
 
+        {{-- Mensajes de éxito, advertencia y errores de validación. --}}
         @if (session('status'))
             <div class="alert alert-success alert-dismissible fade show">
                 {{ session('status') }}
@@ -101,9 +107,11 @@
             </div>
         @endif
 
+        {{-- Contenido específico de cada vista. --}}
         @yield('content')
     </main>
 
+    {{-- Pie de página institucional. --}}
     <footer class="app-footer py-3">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span>&copy; {{ date('Y') }} Instituto Superior Tecnológico &ldquo;El Libertador&rdquo; · Seguimiento de Prácticas Preprofesionales</span>
@@ -111,6 +119,7 @@
         </div>
     </footer>
 
+    {{-- Scripts de Bootstrap y de cada vista. --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>

@@ -1,7 +1,9 @@
+{{-- Formato de evaluación de desempeño del tutor académico. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Evaluación de Desempeño por parte del Tutor Académico', 'code' => $code])
 
@@ -9,6 +11,7 @@
 {{ $student->career ?: '—' }}, sobre el desempeño realizado por el practicante en la empresa
 <strong>{{ $company->name }}</strong>.</p>
 
+{{-- Datos informativos de la evaluación. --}}
 <h3>DATOS INFORMATIVOS</h3>
 <table>
     <tr><td class="label">Nombre del practicante</td><td>{{ $student->user->name }}</td></tr>
@@ -20,6 +23,7 @@
     <tr><td class="label">Horas efectivas totales de práctica</td><td>{{ $practice->stages->sum('required_hours') }}</td></tr>
 </table>
 
+{{-- Antecedentes y objetivos. --}}
 <h3>ANTECEDENTES</h3>
 <p>El artículo 87 de la Ley Orgánica de Educación Superior determina como requisito previo a la obtención del título que
 los y las estudiantes deberán acreditar servicios a la comunidad mediante prácticas o pasantías preprofesionales,
@@ -32,6 +36,7 @@ de la institución receptora.</p>
 {{ $student->career ?: '—' }} en la empresa {{ $company->name }}, verificando el cumplimiento del plan de aprendizaje
 y fortaleciendo el vínculo con el supervisor empresarial para beneficio del proceso de formación.</p>
 
+{{-- Actividades desarrolladas. --}}
 <h3>ACTIVIDADES DESARROLLADAS</h3>
 <ul>
 @foreach ($lines($input['activities']) as $item)
@@ -39,6 +44,7 @@ y fortaleciendo el vínculo con el supervisor empresarial para beneficio del pro
 @endforeach
 </ul>
 
+{{-- Criterios de desempeño por área. --}}
 <h3>RESUMEN DE DESEMPEÑO</h3>
 <p class="small">Nomenclatura: Excelente E = 0,50 · Muy Bueno MB = 0,45 · Bueno B = 0,40 · Aprobado A = 0,35 · Reprobado R = 0,30</p>
 
@@ -88,6 +94,7 @@ y fortaleciendo el vínculo con el supervisor empresarial para beneficio del pro
     </table>
 @endforeach
 
+{{-- Calificación final y firmas. --}}
 <p><strong>CALIFICACIÓN FINAL:</strong> 10,00 / 10,00</p>
 
 @include('documents.templates.partials.signatures')

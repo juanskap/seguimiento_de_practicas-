@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Vista previa del documento generado en formato PDF. --}}
 @section('title', 'Vista previa · ' . \App\Services\DocumentGenerationService::templates()[$type]['label'])
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -6,6 +7,7 @@
         <h1 class="h3 mb-1">Vista previa</h1>
         <p class="text-muted mb-0">{{ \App\Services\DocumentGenerationService::templates()[$type]['label'] }} · {{ $practice->student->user->name }}</p>
     </div>
+    {{-- Acciones de apertura, edición y descarga. --}}
     <div class="btn-group flex-wrap">
         <a href="{{ $renderUrl }}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Abrir PDF</a>
         @if ($canEdit)
@@ -22,10 +24,12 @@
     </div>
 </div>
 
+{{-- Aviso sobre el PDF mostrado. --}}
 <div class="alert alert-light small">
     <i class="bi bi-file-earmark-pdf"></i> Esta vista muestra el PDF convertido desde el Word original del documento.
 </div>
 
+{{-- Visor embebido del documento. --}}
 <div class="card">
     <div class="card-body p-0">
         <iframe src="{{ $renderUrl }}" style="width: 100%; height: 75vh; border: 0;"></iframe>

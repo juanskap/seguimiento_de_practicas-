@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Registro público de estudiantes con sus datos personales y académicos. --}}
 
 @section('title', 'Registro de estudiante')
 
@@ -17,9 +18,11 @@
                 <h4 class="mb-0">Registro de estudiante</h4>
             </div>
             <div class="card-body">
+                {{-- Formulario de registro. --}}
                 <form method="POST" action="{{ route('register') }}">
                     @csrf
                     <div class="row g-2">
+                        {{-- Datos personales del estudiante. --}}
                         <div class="col-12">
                             <div class="small fw-semibold text-primary mb-1"><i class="bi bi-person-vcard me-1"></i>Datos personales</div>
                         </div>
@@ -60,6 +63,7 @@
                             </div>
                         </div>
 
+                        {{-- Datos académicos. --}}
                         <div class="col-12 mt-1">
                             <div class="small fw-semibold text-primary mb-1"><i class="bi bi-mortarboard me-1"></i>Datos académicos</div>
                         </div>
@@ -87,6 +91,7 @@
                             </div>
                         </div>
 
+                        {{-- Contraseña y confirmación. --}}
                         <div class="col-12 mt-1">
                             <div class="small fw-semibold text-primary mb-1"><i class="bi bi-shield-lock me-1"></i>Seguridad</div>
                         </div>
@@ -111,6 +116,7 @@
                             </div>
                         </div>
                     </div>
+                    {{-- Botones para crear la cuenta o volver al login. --}}
                     <div class="d-flex gap-2 mt-3">
                         <button type="submit" class="btn auth-btn text-white px-4"><i class="bi bi-person-plus me-1"></i>Crear cuenta</button>
                         <a href="{{ route('login') }}" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-in-right me-1"></i>Ya tengo cuenta</a>
@@ -123,6 +129,7 @@
 </div>
 @endsection
 
+{{-- Script para mostrar u ocultar las contraseñas. --}}
 @push('scripts')
     @include('auth.partials.password-toggle')
 @endpush

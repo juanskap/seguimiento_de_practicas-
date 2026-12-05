@@ -1,4 +1,6 @@
+{{-- Estilos de las pantallas de autenticación. --}}
 <style>
+    /* Fondo y estructura de la pantalla de acceso. */
     body.auth-page {
         min-height: 100vh;
         background:
@@ -15,6 +17,7 @@
         align-items: center;
     }
 
+    /* Marca institucional. */
     .auth-brand { margin-bottom: 1.5rem; }
 
     .auth-logo {
@@ -24,6 +27,7 @@
         filter: drop-shadow(0 6px 12px rgba(15, 23, 42, .12));
     }
 
+    /* Tarjeta del formulario. */
     .auth-card {
         border: 0;
         border-radius: 1.25rem;
@@ -51,6 +55,7 @@
 
     .auth-card .card-body { padding: 2rem; }
 
+    /* Campos y botones del formulario. */
     .auth-card .form-control {
         border-color: #d7e0ea;
         border-radius: .65rem;
@@ -114,6 +119,7 @@
 
     .auth-footer { color: #64748b; }
 
+    /* Ajustes para pantallas pequeñas. */
     @media (max-width: 575.98px) {
         .auth-shell { min-height: auto; padding: 2rem 0; }
         .auth-card .card-body { padding: 1.5rem; }

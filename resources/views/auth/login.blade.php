@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Pantalla de inicio de sesión para todos los roles del sistema. --}}
 
 @section('title', 'Iniciar sesión')
 
@@ -9,6 +10,7 @@
 @endpush
 
 @section('content')
+{{-- Contenedor centrado con la marca institucional. --}}
 <div class="auth-shell">
     <div class="row justify-content-center w-100">
         <div class="col-md-5">
@@ -20,12 +22,14 @@
                 </div>
             </div>
 
+            {{-- Tarjeta con el formulario de acceso. --}}
             <div class="card auth-card">
                 <div class="card-header text-white text-center">
                     <h4 class="mb-1"><i class="bi bi-mortarboard-fill"></i> Iniciar sesión</h4>
                     <p class="mb-0 small opacity-75">Accede con tu cuenta institucional o de estudiante.</p>
                 </div>
                 <div class="card-body">
+                    {{-- Formulario de credenciales. --}}
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
                         <div class="mb-3">
@@ -53,6 +57,7 @@
                             <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar
                         </button>
                     </form>
+                    {{-- Enlaces de registro y recuperación de contraseña. --}}
                     <hr>
                     <div class="auth-links text-center">
                         <p class="mb-2">¿Eres estudiante? <a href="{{ route('register') }}">Regístrate aquí</a></p>
@@ -61,12 +66,14 @@
                 </div>
             </div>
 
+            {{-- Pie de página de la pantalla de acceso. --}}
             <p class="text-center auth-footer small mt-4 mb-0">&copy; {{ date('Y') }} ISTEL · Prácticas Preprofesionales</p>
         </div>
     </div>
 </div>
 @endsection
 
+{{-- Script para mostrar u ocultar la contraseña. --}}
 @push('scripts')
     @include('auth.partials.password-toggle')
 @endpush

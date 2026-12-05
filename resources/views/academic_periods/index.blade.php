@@ -1,12 +1,15 @@
 @extends('layouts.app')
+{{-- Configuración de los periodos referenciales de tercer y cuarto semestre (administración). --}}
 @section('title', 'Periodos de prácticas')
 @section('content')
 <div class="row justify-content-center">
 <div class="col-md-9">
+    {{-- Aviso sobre el alcance de los periodos. --}}
     <div class="alert alert-info small">
         <i class="bi bi-info-circle"></i> Configura un rango para <strong>tercer semestre (96 h)</strong> y otro para <strong>cuarto semestre (144 h)</strong>. Son referenciales: no bloquean postulaciones, solo avisan cuando las fechas quedan fuera del semestre elegido por el estudiante.
     </div>
 
+    {{-- Formularios de configuración por semestre. --}}
     @foreach (\App\Models\AcademicPeriod::SEMESTERS as $semester => $label)
         @php $item = $active->get($semester); @endphp
         <div class="card mb-3">
@@ -56,6 +59,7 @@
         </div>
     @endforeach
 
+    {{-- Tabla de periodos registrados. --}}
     <div class="card">
         <div class="card-header"><h5 class="mb-0">Periodos registrados</h5></div>
         <div class="table-responsive">
@@ -75,6 +79,7 @@
                                 </span>
                             </td>
                             <td class="text-end">
+                                {{-- Acción para activar un periodo inactivo. --}}
                                 @unless ($item->is_active)
                                     <form method="POST" action="{{ route('academic-periods.update', $item) }}">
                                         @csrf

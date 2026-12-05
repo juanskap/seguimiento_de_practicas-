@@ -1,8 +1,10 @@
 @extends('layouts.app')
+{{-- Permite al usuario autenticado cambiar su contraseña. --}}
 
 @section('title', 'Cambiar contraseña')
 
 @section('content')
+{{-- Tarjeta centrada con el formulario de cambio. --}}
 <div class="row justify-content-center">
     <div class="col-md-5">
         <div class="card shadow-sm">
@@ -10,6 +12,7 @@
                 <h4 class="mb-0"><i class="bi bi-key-fill"></i> Cambiar contraseña</h4>
             </div>
             <div class="card-body">
+                {{-- Formulario de contraseña actual y nueva. --}}
                 <form method="POST" action="{{ route('password.change.update') }}">
                     @csrf
                     <div class="mb-3">
@@ -26,6 +29,7 @@
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Actualizar contraseña</button>
                 </form>
+                {{-- Enlace para volver al panel. --}}
                 <hr>
                 <p class="text-center mb-0"><a href="{{ route('dashboard') }}">Volver al panel</a></p>
             </div>

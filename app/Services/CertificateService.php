@@ -12,12 +12,18 @@ use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
 use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Crea los certificados de finalización por fase/semestre,
+ * incluyendo su código único, el QR y el PDF listo para descargar.
+ */
 class CertificateService
 {
+    // Datos fijos de la institución que aparecen en el certificado.
     public const INSTITUTE_NAME = 'INSTITUTO SUPERIOR TECNOLÓGICO "EL LIBERTADOR"';
 
     public const INSTITUTE_TEXT = 'Certifica que el estudiante ha cumplido satisfactoriamente el proceso de formación práctica en el entorno laboral real, de acuerdo con el plan de aprendizaje aprobado por la institución.';
 
+    // Crea el certificado de una fase completada (si ya existe, lo devuelve).
     public function createForStage(PracticeStage $stage, User $issuer): Certificate
     {
         $existing = Certificate::where('practice_stage_id', $stage->id)->first();
@@ -56,12 +62,14 @@ class CertificateService
         return $certificate;
     }
 
+    // Genera el QR y el PDF del certificado.
     public function generateFiles(Certificate $certificate): void
     {
         $this->generateQr($certificate);
         $this->generatePdf($certificate);
     }
 
+    // Genera el código QR que apunta a la verificación pública.
     public function generateQr(Certificate $certificate): void
     {
         $result = Builder::create()
@@ -77,6 +85,7 @@ class CertificateService
         Storage::disk('public')->put("certificates/{$certificate->code}.png", $result->getString());
     }
 
+    // Genera el PDF del certificado a partir de la vista de diseño.
     public function generatePdf(Certificate $certificate): void
     {
         $certificate->loadMissing('practice.student.user', 'practice.company', 'practiceStage');

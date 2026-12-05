@@ -8,7 +8,7 @@ use Throwable;
 class Handler extends ExceptionHandler
 {
     /**
-     * A list of exception types with their corresponding custom log levels.
+     * Lista de tipos de excepción con sus niveles de registro personalizados.
      *
      * @var array<class-string<\Throwable>, \Psr\Log\LogLevel::*>
      */
@@ -17,7 +17,7 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * A list of the exception types that are not reported.
+     * Lista de los tipos de excepción que no se reportan.
      *
      * @var array<int, class-string<\Throwable>>
      */
@@ -26,7 +26,7 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * A list of the inputs that are never flashed to the session on validation exceptions.
+     * Lista de los campos que nunca se guardan en la sesión ante errores de validación.
      *
      * @var array<int, string>
      */
@@ -37,7 +37,7 @@ class Handler extends ExceptionHandler
     ];
 
     /**
-     * Register the exception handling callbacks for the application.
+     * Registra los callbacks de manejo de excepciones de la aplicación.
      *
      * @return void
      */

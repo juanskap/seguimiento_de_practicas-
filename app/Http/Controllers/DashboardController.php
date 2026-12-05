@@ -9,14 +9,21 @@ use App\Models\Practice;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\ReportProcessService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Panel principal del sistema. Muestra contenido distinto según el rol:
+ * estudiante, tutor académico o administrador/coordinador.
+ */
 class DashboardController extends Controller
 {
-    public function index()
+    // Carga las estadísticas y prácticas recientes según el usuario.
+    public function index(Request $request)
     {
         $user = Auth::user();
 
+        // Panel del estudiante: sus prácticas, la actual y el avance del informe.
         if ($user->isStudent()) {
             $student = $user->student;
             $practices = $student ? $student->practices()->with(['company', 'stages'])->latest()->get() : collect();
@@ -29,6 +36,7 @@ class DashboardController extends Controller
             return view('dashboard.student', compact('student', 'practices', 'current', 'reportPractice', 'reportSteps'));
         }
 
+        // Panel del tutor académico: prácticas asignadas, avances pendientes y listado de estudiantes.
         if ($user->isAcademicTutor()) {
             $practices = Practice::where('academic_tutor_id', $user->tutor?->id)
                 ->with(['student.user', 'company', 'stages'])
@@ -38,9 +46,28 @@ class DashboardController extends Controller
                 ->where('status', 'pendiente')
                 ->count();
 
-            return view('dashboard.tutor', compact('practices', 'pending'));
+            // Listado de estudiantes numerado (del 1 al 6) con paginación después.
+            $allStudents = Student::latest()->get();
+            $maxShown = 6;
+            $studentCount = $allStudents->count();
+            if ($maxShown > 0 && $maxShown < $studentCount) {
+                $students = $allStudents->take($maxShown);
+                $remaining = $studentCount - $maxShown;
+                $viewStudents = true;
+            } elseif ($maxShown >= $studentCount) {
+                $students = $allStudents;
+                $remaining = 0;
+                $viewStudents = true;
+            } else {
+                $students = collect();
+                $remaining = 0;
+                $viewStudents = false;
+            }
+
+            return view('dashboard.tutor', compact('practices', 'pending', 'students', 'remaining', 'viewStudents'));
         }
 
+        // Panel del administrador/coordinador: contadores generales del sistema.
         $stats = [
             'students' => Student::count(),
             'companies' => Company::count(),
@@ -54,9 +81,29 @@ class DashboardController extends Controller
             'users' => User::count(),
         ];
 
-        $recentPractices = Practice::with(['student.user', 'company'])->latest()->take(8)->get();
+        // Búsqueda de estudiantes por nombre, cédula, código o empresa.
+        $search = trim((string) $request->get('search', ''));
+
+        $query = Practice::with(['student.user', 'company']);
+
+        if ($search !== '') {
+            $term = '%' . $search . '%';
+
+            $query->where(function ($query) use ($term) {
+                $query->where('code', 'like', $term)
+                    ->orWhereHas('student', function ($student) use ($term) {
+                        $student->where('student_code', 'like', $term)
+                            ->orWhere('document_number', 'like', $term)
+                            ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $term));
+                    })
+                    ->orWhereHas('company', fn ($company) => $company->where('name', 'like', $term));
+            });
+        }
+
+        // La tabla se pagina para que la búsqueda recorra todas las prácticas.
+        $recentPractices = $query->latest()->paginate(8)->withQueryString();
         $byStatus = Practice::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
 
-        return view('dashboard.admin', compact('stats', 'recentPractices', 'byStatus'));
+        return view('dashboard.admin', compact('stats', 'recentPractices', 'byStatus', 'search'));
     }
 }

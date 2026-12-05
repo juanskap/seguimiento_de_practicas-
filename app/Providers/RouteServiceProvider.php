@@ -11,16 +11,16 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to the "home" route for your application.
+     * Ruta de inicio ("home") de la aplicación.
      *
-     * Typically, users are redirected here after authentication.
+     * Normalmente, los usuarios son redirigidos aquí después de autenticarse.
      *
      * @var string
      */
     public const HOME = '/home';
 
     /**
-     * Define your route model bindings, pattern filters, and other route configuration.
+     * Define los enlaces de modelo de ruta, filtros de patrón y demás configuración de rutas.
      *
      * @return void
      */
@@ -39,7 +39,7 @@ class RouteServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure the rate limiters for the application.
+     * Configura los limitadores de peticiones de la aplicación.
      *
      * @return void
      */

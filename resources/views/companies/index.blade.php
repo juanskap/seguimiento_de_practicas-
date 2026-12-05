@@ -1,15 +1,19 @@
 @extends('layouts.app')
+{{-- Listado y filtrado de empresas (administración). --}}
 @section('title', 'Empresas')
 @section('content')
+{{-- Encabezado con acceso a nueva empresa. --}}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Empresas</h1>
     <a href="{{ route('companies.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva empresa</a>
 </div>
+{{-- Filtros por estado del convenio. --}}
 <div class="mb-3">
     @foreach (['' => 'Todas', 'firmado' => 'Convenio firmado', 'en_proceso' => 'En proceso', 'sin_convenio' => 'Sin convenio'] as $value => $label)
         <a href="{{ route('companies.index', $value ? ['agreement_status' => $value] : []) }}" class="btn btn-sm {{ ($status ?? '') === $value ? 'btn-dark' : 'btn-outline-dark' }}">{{ $label }}</a>
     @endforeach
 </div>
+{{-- Tabla de empresas registradas. --}}
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0">
@@ -39,6 +43,7 @@
                         <small class="text-muted d-block">{{ $company->availableSlots() }} disponibles</small>
                     </td>
                     <td><span class="badge bg-{{ $company->is_active ? 'success' : 'secondary' }}">{{ $company->is_active ? 'Activa' : 'Inactiva' }}</span></td>
+                    {{-- Acciones de edición y eliminación. --}}
                     <td>
                         <a href="{{ route('companies.edit', $company) }}" class="btn btn-sm btn-outline-primary">Editar</a>
                         <form class="d-inline" action="{{ route('companies.destroy', $company) }}" method="POST">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar empresa?')">Eliminar</button></form>
@@ -51,5 +56,6 @@
         </table>
     </div>
 </div>
+{{-- Paginación. --}}
 <div class="mt-3">{{ $companies->links() }}</div>
 @endsection

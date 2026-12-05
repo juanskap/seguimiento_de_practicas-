@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Perfil del usuario autenticado con sus datos y foto. --}}
 @section('title', 'Mi perfil')
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,6 +10,7 @@
     <a href="{{ url()->previous() ?: route('dashboard') }}" class="btn btn-outline-secondary btn-sm">Volver</a>
 </div>
 
+{{-- Tarjeta de identidad y foto de perfil. --}}
 <div class="row g-3">
     <div class="col-md-5">
         <div class="card h-100">
@@ -36,6 +38,7 @@
         </div>
     </div>
 
+    {{-- Datos registrados según el rol. --}}
     <div class="col-md-7">
         <div class="card">
             <div class="card-header"><h5 class="mb-0">Datos registrados</h5></div>
@@ -50,6 +53,7 @@
                     <dt class="col-sm-4">Perfil</dt>
                     <dd class="col-sm-8">{{ $user->roleLabel() }}</dd>
 
+                    {{-- Datos del estudiante. --}}
                     @if ($user->student)
                         <dt class="col-sm-4">Código de estudiante</dt>
                         <dd class="col-sm-8">{{ $user->student->student_code ?: '—' }}</dd>
@@ -73,6 +77,7 @@
                         <dd class="col-sm-8">{{ $user->student->address ?: '—' }}</dd>
                     @endif
 
+                    {{-- Datos del tutor. --}}
                     @if ($user->tutor)
                         <dt class="col-sm-4">Tipo de tutoría</dt>
                         <dd class="col-sm-8">{{ $user->tutor->isAcademic() ? 'Académica' : 'Empresarial' }}</dd>
@@ -90,6 +95,7 @@
                         <dd class="col-sm-8">{{ $user->tutor->company?->name ?: '—' }}</dd>
                     @endif
 
+                    {{-- Datos del administrador. --}}
                     @if ($user->isAdmin())
                         <dt class="col-sm-4">Responsable de prácticas</dt>
                         <dd class="col-sm-8">{{ config('institute.responsible') }}</dd>

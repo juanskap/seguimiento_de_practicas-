@@ -5,10 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Documento generado a partir de una plantilla del informe.
+ * Guarda el contenido, el estado de revisión y el archivo editable.
+ */
 class GeneratedDocument extends Model
 {
     use HasFactory;
 
+    // Estados posibles del documento durante el flujo de revisión.
     public const STATUSES = [
         'borrador' => 'Borrador',
         'en_revision' => 'En revisión',
@@ -30,11 +35,13 @@ class GeneratedDocument extends Model
         'file_updated_at' => 'datetime',
     ];
 
+    // Práctica a la que pertenece el documento.
     public function practice()
     {
         return $this->belongsTo(Practice::class);
     }
 
+    // Usuario que envió el documento a revisión.
     public function submitter()
     {
         return $this->belongsTo(User::class, 'submitted_by');
@@ -55,6 +62,7 @@ class GeneratedDocument extends Model
         return $this->belongsTo(User::class, 'observed_by');
     }
 
+    // Texto legible del estado.
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status));

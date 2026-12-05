@@ -1,3 +1,4 @@
+{{-- Diseño alternativo del certificado para generar el PDF. --}}
 <!DOCTYPE html>
 <html>
 <head>
@@ -138,11 +139,13 @@
 </style>
 </head>
 <body>
+{{-- Hoja del certificado con marco decorativo. --}}
 <div class="sheet">
     <div class="outer">
         <span class="corner tl"></span><span class="corner tr"></span>
         <span class="corner bl"></span><span class="corner br"></span>
         <div class="inner">
+            {{-- Encabezado con logo e institución. --}}
             <table width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                     <td width="25%" align="left" valign="middle">
@@ -172,14 +175,15 @@
 
             <p class="text">
                 Identificado con documento N° {{ $certificate->student_document }}, de la carrera
-                {{ $certificate->career }}, ha cumplido satisfactoriamente la
-                {{ strtolower($certificate->stageLabel()) }} del proceso de formación práctica en
+                {{ $certificate->career }}, ha cumplido satisfactoriamente
+                {{ $certificate->stagePhrase() }} del proceso de formación práctica en
                 <strong>{{ $certificate->company_name }}</strong>, en el puesto de {{ $certificate->position }},
                 durante el periodo del {{ $certificate->start_date?->format('d/m/Y') }} al
                 {{ $certificate->end_date?->format('d/m/Y') }}, con un total de
                 <strong>{{ $certificate->hoursLabel() }}</strong>.
             </p>
 
+            {{-- Datos de la práctica y del certificado. --}}
             <table class="details">
                 <tr>
                     <td class="label">Empresa</td><td class="value">{{ $certificate->company_name }}</td>
@@ -199,6 +203,7 @@
                 </tr>
             </table>
 
+            {{-- Código, QR y firmas. --}}
             <table class="footer">
                 <tr>
                     <td class="qr">

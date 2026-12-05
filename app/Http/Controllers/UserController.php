@@ -11,11 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Administración de usuarios.
+ * El admin crea coordinadores y tutores; el coordinador solo crea tutores.
+ */
 class UserController extends Controller
 {
+    // Lista usuarios con filtro por rol y búsqueda; el admin oculto no se muestra a otros.
     public function index(Request $request)
     {
         $role = $request->get('role');
+        $search = trim((string) $request->get('search', ''));
         $query = User::query();
 
         if (in_array($role, ['coordinador', 'estudiante', 'tutor'], true)) {
@@ -26,11 +32,54 @@ class UserController extends Controller
             $query->where('role', '!=', 'admin');
         }
 
+        // Búsqueda por nombre, correo, cédula, código de estudiante y rol.
+        if ($search !== '') {
+            $term = '%' . $search . '%';
+
+            // Permite buscar por el nombre visible del rol (por ejemplo, "Tutor académico").
+            $roleAliases = [
+                'coordinador' => ['coordinador', 'coordinador de prácticas'],
+                'tutor' => ['tutor', 'tutor académico', 'tutor academico'],
+                'estudiante' => ['estudiante'],
+                'admin' => ['administrador', 'administrador del sistema'],
+            ];
+            $matchedRoles = [];
+
+            // Solo se interpreta como rol cuando el término tiene al menos 3 letras.
+            if (mb_strlen($search) >= 3) {
+                foreach ($roleAliases as $roleKey => $aliases) {
+                    foreach ($aliases as $alias) {
+                        if (mb_stripos($alias, $search) !== false) {
+                            $matchedRoles[] = $roleKey;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            $query->where(function ($query) use ($term, $matchedRoles) {
+                $query->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('role', 'like', $term)
+                    ->orWhereHas('student', function ($student) use ($term) {
+                        $student->where('student_code', 'like', $term)
+                            ->orWhere('document_number', 'like', $term);
+                    })
+                    ->orWhereHas('tutor', fn ($tutor) => $tutor->where('document_number', 'like', $term));
+
+                if ($matchedRoles !== []) {
+                    $query->orWhereIn('role', $matchedRoles);
+                }
+            });
+        }
+
+        // La tabla se pagina para que la búsqueda recorra todos los usuarios.
         $users = $query->latest()->paginate(15)->withQueryString();
 
-        return view('users.index', compact('users', 'role'));
+        return view('users.index', compact('users', 'role', 'search'));
     }
 
+    // Formulario de nuevo usuario según los roles permitidos.
     public function create()
     {
         $roles = $this->allowedRoles();
@@ -38,6 +87,7 @@ class UserController extends Controller
         return view('users.create', compact('roles'));
     }
 
+    // Crea el usuario y su perfil de estudiante o tutor según el rol.
     public function store(Request $request)
     {
         $role = $request->get('role');
@@ -151,6 +201,7 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('status', 'Usuario creado correctamente.');
     }
 
+    // Activa o desactiva un usuario con las protecciones de admin/coordinador.
     public function toggle(User $user)
     {
         if (in_array($user->role, ['admin', 'coordinador'], true) && ! auth()->user()->isSystemAdmin()) {
@@ -182,6 +233,7 @@ class UserController extends Controller
         return back()->with('status', $user->is_active ? 'Usuario activado.' : 'Usuario desactivado.');
     }
 
+    // Elimina un usuario respetando las reglas de admin y coordinador único.
     public function destroy(User $user)
     {
         if (in_array($user->role, ['admin', 'coordinador'], true) && ! auth()->user()->isSystemAdmin()) {
@@ -215,6 +267,7 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('status', 'Usuario eliminado.');
     }
 
+    // Roles que puede crear el usuario conectado.
     private function allowedRoles(): array
     {
         return auth()->user()->isSystemAdmin()
@@ -222,6 +275,7 @@ class UserController extends Controller
             : ['tutor'];
     }
 
+    // Impide cambiar de coordinador mientras haya prácticas activas.
     private function blockCoordinatorChange()
     {
         if (! Practice::whereIn('status', Practice::ACTIVE_STATUSES)->exists()) {

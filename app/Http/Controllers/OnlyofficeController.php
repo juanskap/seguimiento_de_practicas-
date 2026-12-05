@@ -11,12 +11,19 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
+/**
+ * Edición en línea de los documentos con ONLYOFFICE.
+ * Sirve el archivo Word al editor, recibe el guardado por callback y firma
+ * los enlaces con tokens para evitar accesos no autorizados.
+ */
 class OnlyofficeController extends Controller
 {
+    // Servicio que genera y guarda los archivos Word.
     public function __construct(private DocumentGenerationService $documents)
     {
     }
 
+    // Prepara la configuración del editor y muestra la pantalla de ONLYOFFICE.
     public function editor(Practice $practice, string $type)
     {
         $this->ensureType($type);
@@ -83,6 +90,7 @@ class OnlyofficeController extends Controller
         ]);
     }
 
+    // Entrega el archivo Word a ONLYOFFICE (enlace firmado).
     public function file(Request $request, Practice $practice, string $type)
     {
         $this->ensureType($type);
@@ -101,6 +109,7 @@ class OnlyofficeController extends Controller
             ->header('Content-Disposition', 'attachment; filename="document.docx"');
     }
 
+    // Recibe el aviso de ONLYOFFICE y guarda los cambios del documento.
     public function callback(Request $request, Practice $practice, string $type): JsonResponse
     {
         $this->ensureType($type);
@@ -145,6 +154,7 @@ class OnlyofficeController extends Controller
         return response()->json(['error' => 0]);
     }
 
+    // Comprueba que el tipo de documento exista.
     private function ensureType(string $type): void
     {
         if (! DocumentGenerationService::exists($type)) {
@@ -152,6 +162,7 @@ class OnlyofficeController extends Controller
         }
     }
 
+    // Solo el estudiante dueño o el admin/coordinador pueden abrir el editor.
     private function authorizeEditor(Practice $practice): void
     {
         $user = Auth::user();
@@ -163,6 +174,7 @@ class OnlyofficeController extends Controller
         abort(403, 'Solo el estudiante o el coordinador pueden editar estos documentos.');
     }
 
+    // Obtiene o crea el registro del documento.
     private function record(Practice $practice, string $type): GeneratedDocument
     {
         return GeneratedDocument::firstOrCreate(
@@ -174,6 +186,7 @@ class OnlyofficeController extends Controller
         );
     }
 
+    // Une los datos por defecto con lo guardado por el usuario.
     private function values(Practice $practice, string $type, GeneratedDocument $record): array
     {
         $saved = array_filter($record->data ?? [], fn ($value) => $value !== null && $value !== '');
@@ -181,6 +194,7 @@ class OnlyofficeController extends Controller
         return array_merge($this->documents->defaults($practice, $type), $saved);
     }
 
+    // Verifica que el documento aún se pueda editar.
     private function ensureEditable(GeneratedDocument $record): void
     {
         if ($record->isApprovedForPrint()) {
@@ -192,6 +206,7 @@ class OnlyofficeController extends Controller
         }
     }
 
+    // Firma los enlaces de archivo y callback para que ONLYOFFICE los use.
     private function fileToken(Practice $practice, string $type, string $action): string
     {
         return hash_hmac(
@@ -201,6 +216,7 @@ class OnlyofficeController extends Controller
         );
     }
 
+    // Comprueba que el token del enlace sea válido.
     private function verifyFileToken(Request $request, Practice $practice, string $type, string $action): void
     {
         $token = (string) $request->query('token', '');
@@ -211,6 +227,7 @@ class OnlyofficeController extends Controller
         }
     }
 
+    // Valida el JWT que envía ONLYOFFICE cuando hay secreto configurado.
     private function verifyJwt(Request $request): void
     {
         $secret = (string) config('onlyoffice.jwt_secret');
@@ -234,6 +251,7 @@ class OnlyofficeController extends Controller
         }
     }
 
+    // Utilidades JWT (codificar, decodificar y base64 URL).
     private function jwtEncode(array $payload, string $secret): string
     {
         $header = $this->base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
@@ -277,6 +295,7 @@ class OnlyofficeController extends Controller
         return (string) base64_decode(strtr($data, '-_', '+/'));
     }
 
+    // Descarga el archivo editado que ONLYOFFICE deja en su URL temporal.
     private function download(string $url): string
     {
         $contents = @file_get_contents($url);

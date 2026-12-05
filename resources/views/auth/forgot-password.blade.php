@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Formulario para solicitar el enlace de recuperación de contraseña. --}}
 
 @section('title', 'Recuperar contraseña')
 
@@ -9,6 +10,7 @@
 @endpush
 
 @section('content')
+{{-- Contenedor centrado con la marca institucional. --}}
 <div class="auth-shell">
     <div class="row justify-content-center w-100">
         <div class="col-md-5">
@@ -20,6 +22,7 @@
                 </div>
             </div>
 
+            {{-- Tarjeta con el formulario de recuperación. --}}
             <div class="card auth-card">
                 <div class="card-header text-white text-center">
                     <h4 class="mb-0"><i class="bi bi-key-fill"></i> Recuperar contraseña</h4>
@@ -28,6 +31,7 @@
                     <p class="text-muted">
                         Ingresa el correo con el que ingresas al sistema. Te enviaremos un enlace para crear una contraseña nueva.
                     </p>
+                    {{-- Formulario de correo electrónico. --}}
                     <form method="POST" action="{{ route('password.email') }}">
                         @csrf
                         <div class="mb-3">
@@ -40,6 +44,7 @@
                         <button type="submit" class="btn auth-btn text-white w-100">Enviar enlace</button>
                     </form>
                     <hr>
+                    {{-- Enlace para volver al inicio de sesión. --}}
                     <div class="auth-links text-center">
                         <p class="mb-0"><a href="{{ route('login') }}">Volver al inicio de sesión</a></p>
                     </div>

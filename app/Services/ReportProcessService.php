@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
  */
 class ReportProcessService
 {
+    // Devuelve los requisitos ordenados según el catálogo del informe.
     public function requirements(Practice $practice): Collection
     {
         $order = array_keys(PracticeRequirement::catalog());
@@ -22,6 +23,7 @@ class ReportProcessService
             ->values();
     }
 
+    // Primer requisito que aún no está cumplido (el paso actual).
     public function currentRequirement(Practice $practice): ?PracticeRequirement
     {
         return $this->requirements($practice)->first(
@@ -29,6 +31,7 @@ class ReportProcessService
         );
     }
 
+    // Indica si el requisito es el paso habilitado actualmente.
     public function isRequirementUnlocked(Practice $practice, PracticeRequirement $requirement): bool
     {
         $current = $this->currentRequirement($practice);
@@ -36,6 +39,7 @@ class ReportProcessService
         return $current && $current->id === $requirement->id;
     }
 
+    // Indica si la plantilla corresponde al paso habilitado.
     public function isTemplateUnlocked(Practice $practice, string $type): bool
     {
         $key = PracticeRequirement::keyForTemplate($type);
@@ -49,6 +53,7 @@ class ReportProcessService
         return $current?->key === $key;
     }
 
+    // Arma la lista de pasos con su estado, número y acciones para la vista.
     public function steps(Practice $practice): Collection
     {
         $current = $this->currentRequirement($practice);
@@ -105,6 +110,7 @@ class ReportProcessService
         });
     }
 
+    // Sincroniza el requisito cuando el tutor aprueba o devuelve un documento.
     public function markTemplateResult(Practice $practice, string $type, bool $approved): void
     {
         $key = PracticeRequirement::keyForTemplate($type);

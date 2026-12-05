@@ -1,10 +1,13 @@
+{{-- Formato del acta de compromiso para la práctica. --}}
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8">@include('documents.templates.partials.style')</head>
 <body>
+{{-- Encabezado institucional del documento. --}}
 <div class="page">
 @include('documents.templates.partials.header', ['title' => 'Acta de Compromiso para Ejecución de Prácticas Preprofesionales', 'code' => $code])
 
+{{-- Cuerpo del acta con los datos del estudiante y la empresa. --}}
 <p class="center">{{ $institute['city'] }}, {{ $input['date'] }}</p>
 
 <p>Yo, <strong>{{ $student->user->name }}</strong>, estudiante de {{ $student->cycle ?: 'la carrera' }}, carrera
@@ -15,6 +18,7 @@ lo dispuesto, me sujeto a las sanciones establecidas en el reglamento institucio
 
 <p>Atentamente,</p>
 
+{{-- Firmas de los responsables. --}}
 <table class="signatures">
     <tr>
         <td><div class="line">{{ $student->user->name }}<br><span class="small">C.C. {{ $student->document_number }}<br>Estudiante</span></div></td>

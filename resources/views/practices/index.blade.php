@@ -1,7 +1,9 @@
 @extends('layouts.app')
+{{-- Listado de prácticas agrupadas por estudiante. --}}
 @section('title', 'Prácticas')
 
 @section('content')
+{{-- Encabezado y acceso a nueva postulación. --}}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
         <h1 class="h3 mb-1"><i class="bi bi-clipboard2-check me-2 text-primary"></i>Prácticas</h1>
@@ -12,6 +14,7 @@
     @endif
 </div>
 
+{{-- Filtros por estado de la práctica. --}}
 <div class="mb-3 d-flex flex-wrap gap-2">
     <a href="{{ route('practices.index', ['filter' => 'activas']) }}" class="btn btn-sm {{ ($filter ?? 'activas') === 'activas' ? 'btn-primary' : 'btn-outline-primary' }}">
         <i class="bi bi-hourglass-split me-1"></i> Activas
@@ -24,6 +27,7 @@
     </a>
 </div>
 
+{{-- Tarjetas agrupadas por estudiante. --}}
 @forelse ($groupedPractices as $studentId => $studentPractices)
     @php
         $student = $studentPractices->first()->student;
@@ -47,6 +51,7 @@
             <span class="text-muted small">Clic para ver/ocultar</span>
         </div>
         <div id="{{ $collapseId }}" class="collapse">
+            {{-- Tabla de prácticas del estudiante. --}}
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light">

@@ -1,9 +1,11 @@
 @extends('layouts.app')
+{{-- Detalle de un certificado con datos, QR y descarga del PDF. --}}
 @section('title', 'Certificado ' . $certificate->code)
 @section('content')
 <div class="row justify-content-center">
 <div class="col-md-9">
     <div class="card">
+        {{-- Encabezado con acciones de edición y descarga. --}}
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="bi bi-award"></i> {{ $certificate->stageLabel() }} · {{ $certificate->hoursLabel() }}</h5>
             <div class="btn-group">
@@ -14,6 +16,7 @@
             </div>
         </div>
         <div class="card-body">
+            {{-- Datos del certificado. --}}
             <dl class="row mb-0">
                 <dt class="col-sm-4">Código de verificación</dt><dd class="col-sm-8"><strong>{{ $certificate->code }}</strong></dd>
                 <dt class="col-sm-4">Estudiante</dt><dd class="col-sm-8">{{ $certificate->student_name }} ({{ $certificate->student_document }})</dd>
@@ -28,6 +31,7 @@
                 <dt class="col-sm-4">Instituto</dt><dd class="col-sm-8">{{ $certificate->institute_name }}</dd>
             </dl>
             <hr>
+            {{-- QR y enlace de verificación pública. --}}
             <div class="row align-items-center">
                 <div class="col-md-4 text-center">
                     <img src="{{ \Illuminate\Support\Facades\Storage::url("certificates/{$certificate->code}.png") }}" alt="QR de verificación" class="img-fluid" style="max-width: 180px;">

@@ -1,4 +1,6 @@
+{{-- Script reutilizable para mostrar u ocultar campos de contraseña. --}}
 <script>
+    {{-- Alterna el tipo de input y el icono del botón. --}}
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
             const target = document.querySelector(button.dataset.togglePassword);

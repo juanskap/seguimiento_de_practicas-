@@ -7,10 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * Certificado de finalización de una fase/semestre.
+ * Tiene código propio y QR para verificación pública.
+ */
 class Certificate extends Model
 {
     use HasFactory;
 
+    // Datos del certificado y copia de los datos del estudiante al emitirlo.
     protected $fillable = [
         'practice_id', 'practice_stage_id', 'stage', 'hours', 'code',
         'issued_at', 'issued_by', 'pdf_path', 'institute_name', 'institute_text',
@@ -25,29 +30,57 @@ class Certificate extends Model
         'end_date' => 'date',
     ];
 
+    // Práctica de la que se emite el certificado.
     public function practice()
     {
         return $this->belongsTo(Practice::class);
     }
 
+    // Fase concreta certificada.
     public function practiceStage()
     {
         return $this->belongsTo(PracticeStage::class);
     }
 
+    // Usuario que emitió el certificado.
     public function issuer()
     {
         return $this->belongsTo(User::class, 'issued_by');
     }
 
+    // URL pública para verificar el certificado por su código.
     public function verificationUrl(): string
     {
         return route('certificates.verify', $this->code);
     }
 
+    // Etiqueta visible del certificado: semestre en el flujo nuevo o parte en prácticas antiguas.
     public function stageLabel(): string
     {
+        if ($this->practice?->semester === 'tercero') {
+            return 'Tercer semestre';
+        }
+
+        if ($this->practice?->semester === 'cuarto') {
+            return 'Cuarto semestre';
+        }
+
+        // Prácticas antiguas sin semestre asignado: se conservan las dos partes.
         return $this->stage === 'primera' ? 'Primera parte' : 'Segunda parte';
+    }
+
+    // Etiqueta con artículo para redactar el texto del certificado de forma correcta.
+    public function stagePhrase(): string
+    {
+        if ($this->practice?->semester === 'tercero') {
+            return 'el tercer semestre';
+        }
+
+        if ($this->practice?->semester === 'cuarto') {
+            return 'el cuarto semestre';
+        }
+
+        return $this->stage === 'primera' ? 'la primera parte' : 'la segunda parte';
     }
 
     public function hoursLabel(): string
@@ -116,6 +149,7 @@ class Certificate extends Model
         return $value ?: ($this->institute_name ?? '—');
     }
 
+    // Genera un código único de certificado: CERT-AAAA-XXXXXXXXXX.
     public static function generateCode(): string
     {
         do {

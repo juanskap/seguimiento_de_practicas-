@@ -1,3 +1,4 @@
+{{-- Página pública para verificar la autenticidad de un certificado. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,6 +16,7 @@
                 <h1 class="h3">Verificación de certificado</h1>
             </div>
 
+            {{-- Certificado válido encontrado. --}}
             @if ($certificate)
                 <div class="card shadow-sm">
                     <div class="card-header bg-success text-white text-center">
@@ -28,19 +30,21 @@
                         </div>
                         <p class="text-center">{{ $certificate->institute_text }}</p>
                         <hr>
+                        {{-- Datos del certificado verificado. --}}
                         <dl class="row">
                             <dt class="col-sm-4">Estudiante</dt><dd class="col-sm-8">{{ $certificate->student_name }}</dd>
                             <dt class="col-sm-4">Documento</dt><dd class="col-sm-8">{{ $certificate->student_document }}</dd>
                             <dt class="col-sm-4">Carrera</dt><dd class="col-sm-8">{{ $certificate->career }}</dd>
                             <dt class="col-sm-4">Empresa</dt><dd class="col-sm-8">{{ $certificate->company_name }}</dd>
                             <dt class="col-sm-4">Puesto</dt><dd class="col-sm-8">{{ $certificate->position }}</dd>
-                            <dt class="col-sm-4">Parte</dt><dd class="col-sm-8">{{ $certificate->stageLabel() }}</dd>
+                            <dt class="col-sm-4">Etapa</dt><dd class="col-sm-8">{{ $certificate->stageLabel() }}</dd>
                             <dt class="col-sm-4">Horas</dt><dd class="col-sm-8">{{ $certificate->hoursLabel() }}</dd>
                             <dt class="col-sm-4">Periodo</dt><dd class="col-sm-8">{{ $certificate->start_date?->format('d/m/Y') }} al {{ $certificate->end_date?->format('d/m/Y') }}</dd>
                             <dt class="col-sm-4">Tutor académico</dt><dd class="col-sm-8">{{ $certificate->academic_tutor_name }}</dd>
                             <dt class="col-sm-4">Tutor empresarial</dt><dd class="col-sm-8">{{ $certificate->company_tutor_name }}</dd>
                             <dt class="col-sm-4">Fecha de emisión</dt><dd class="col-sm-8">{{ $certificate->issued_at->format('d/m/Y') }}</dd>
                         </dl>
+                        {{-- Acciones de descarga. --}}
                         <div class="text-center mt-4">
                             <a href="{{ route('certificates.download', $certificate) }}" class="btn btn-dark btn-lg">
                                 <i class="bi bi-download"></i> Descargar certificado (PDF)
@@ -48,6 +52,7 @@
                         </div>
                     </div>
                 </div>
+            {{-- Mensaje cuando el código no existe. --}}
             @else
                 <div class="card shadow-sm">
                     <div class="card-header bg-danger text-white text-center"><h4 class="mb-0">Certificado no encontrado</h4></div>

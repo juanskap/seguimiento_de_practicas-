@@ -17,3 +17,5 @@ Esta carpeta guarda las capturas del sistema usadas como evidencia.
 | `postulacion_fuera_periodo_aviso_2026-11-28.jpg` | Postulación registrada con fechas fuera del semestre y aviso de que las horas pueden no cuadrar. | 28/11/2026 |
 | `login_fondo_degradado_elegante_2026-11-28.png` | Inicio de sesión con fondo degradado azul/verde, tarjeta redondeada, logo institucional, iconos en los campos y botón para mostrar/ocultar contraseña. | 28/11/2026 |
 | `panel_estilo_login_iconos_2026-11-28.png` | Panel del estudiante con navbar degradado, iconos de navegación, enlace activo, ruta de ubicación “Inicio / Panel”, tarjetas redondeadas, fondo suave y pie de página institucional. | 28/11/2026 |
+| `panel_coordinador_2026-12-05.png` | Panel del coordinador rediseñado: saludo, buscador por nombre/cédula/código/empresa, ocho tarjetas pastel y tabla de prácticas recientes con resumen de paginación. | 05/12/2026 |
+| `usuarios_busqueda_2026-12-05.png` | Página de usuarios con barra de búsqueda por nombre, correo, cédula, código de estudiante o rol; filtros por rol y contador de resultados. | 05/12/2026 |

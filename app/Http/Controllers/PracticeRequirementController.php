@@ -8,14 +8,21 @@ use App\Services\ReportProcessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Actualiza el checklist de requisitos de una práctica.
+ * Solo el tutor académico asignado (o el admin) puede marcarlo, y de forma secuencial.
+ */
 class PracticeRequirementController extends Controller
 {
+    // Marca un paso como pendiente, cumple o no cumple.
     public function update(Request $request, Practice $practice, PracticeRequirement $requirement)
     {
+        // Seguridad: el requisito debe pertenecer a la práctica de la URL.
         if ($requirement->practice_id !== $practice->id) {
             abort(404);
         }
 
+        // Solo el admin o el tutor académico asignado pueden tocar el checklist.
         $user = Auth::user();
         $isAssignedAcademicTutor = $user->isAcademicTutor()
             && $practice->academic_tutor_id === $user->tutor?->id;
@@ -24,6 +31,7 @@ class PracticeRequirementController extends Controller
             abort(403, 'Solo el tutor académico asignado puede marcar el checklist.');
         }
 
+        // El checklist es secuencial: solo se puede tocar el paso habilitado.
         if (! $user->isSystemAdmin()
             && ! app(ReportProcessService::class)->isRequirementUnlocked($practice, $requirement)) {
             abort(403, 'Este paso está bloqueado. Aprueba primero el paso anterior del informe.');
@@ -47,6 +55,7 @@ class PracticeRequirementController extends Controller
 
         $requirement->update($data);
 
+        // Sincroniza el estado del documento generado asociado al requisito.
         if ($type = $requirement->templateType()) {
             $record = $practice->generatedDocuments()->where('type', $type)->first();
 

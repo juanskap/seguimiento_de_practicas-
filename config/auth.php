@@ -4,11 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Authentication Defaults
+    | Defaults de Autenticación
     |--------------------------------------------------------------------------
     |
-    | This option controls the default authentication "guard" and password
-    | reset options for your application. You may change these defaults
+    | Esta opción controla la autenticación "guard" predeterminada y las opciones
+    | opciones de restablecimiento de contraseña para tu aplicación.
     | as required, but they're a perfect start for most applications.
     |
     */
@@ -23,9 +23,9 @@ return [
     | Authentication Guards
     |--------------------------------------------------------------------------
     |
-    | Next, you may define every authentication guard for your application.
-    | Of course, a great default configuration has been defined for you
-    | here which uses session storage and the Eloquent user provider.
+    | Ahora puedes definir cada autenticación guard para tu aplicación.
+    | Por supuesto, se ha definido una configuración excelente por defecto para ti
+    | aquí que usa almacenamiento de sesión y el provider Eloquent.
     |
     | All authentication drivers have a user provider. This defines how the
     | users are actually retrieved out of your database or other storage

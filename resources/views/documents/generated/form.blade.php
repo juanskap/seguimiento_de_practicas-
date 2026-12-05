@@ -1,4 +1,5 @@
 @extends('layouts.app')
+{{-- Preparación o revisión de un documento del informe. --}}
 @section('title', ($reviewMode ? 'Revisar ' : 'Preparar ') . \App\Services\DocumentGenerationService::templates()[$type]['label'])
 @section('content')
 @php
@@ -14,6 +15,7 @@
 
 <div class="row g-3">
     <div class="col-md-8">
+        {{-- Modo revisión del tutor académico. --}}
         @if ($reviewMode)
             <div class="card border-warning">
                 <div class="card-header bg-warning text-dark"><h5 class="mb-0">Revisión del tutor académico</h5></div>
@@ -37,6 +39,7 @@
                         <div class="alert alert-light small">Este documento se genera con los datos registrados del estudiante, la empresa y los avances aprobados.</div>
                     @endif
 
+                    {{-- Formulario de revisión con observaciones. --}}
                     <form action="{{ route('generated.review', [$practice, $type]) }}" method="POST">
                         @csrf
                         <div class="mb-3">
@@ -51,6 +54,7 @@
                 </div>
             </div>
         @else
+            {{-- Modo edición de los datos del documento. --}}
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Datos del documento</h5>
@@ -62,6 +66,7 @@
                     @endif
 
                     @if ($canEditData && ! empty($fields))
+                        {{-- Formulario de datos del documento. --}}
                         <form method="POST" action="{{ route('generated.save', [$practice, $type]) }}">
                             @csrf
                             @foreach ($fields as $key => $label)
@@ -126,6 +131,7 @@
         @endif
     </div>
 
+    {{-- Panel lateral con la información usada. --}}
     <div class="col-md-4">
         <div class="card">
             <div class="card-header"><h5 class="mb-0">Información usada</h5></div>

@@ -1,3 +1,4 @@
+{{-- Vista pública de bienvenida: presenta el sistema y permite verificar certificados. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,6 +15,7 @@
     </style>
 </head>
 <body>
+{{-- Barra de navegación y accesos principales. --}}
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
@@ -31,6 +33,7 @@
     </div>
 </nav>
 
+{{-- Sección principal con presentación y verificador de certificados. --}}
 <header class="hero py-5">
     <div class="container py-5">
         <div class="row align-items-center g-5">
@@ -52,6 +55,7 @@
                     <div class="card-body p-4">
                         <h2 class="h5 text-dark"><i class="bi bi-shield-check"></i> Verificar un certificado</h2>
                         <p class="small text-muted">Ingresa el código que aparece en el certificado o escanea el QR.</p>
+                        {{-- Formulario de verificación por código. --}}
                         <form id="verifyForm">
                             <div class="input-group">
                                 <input type="text" id="code" class="form-control" placeholder="CERT-2026-XXXXXXXXXX" required>
@@ -69,6 +73,7 @@
     </div>
 </header>
 
+{{-- Tarjetas con las funcionalidades del sistema. --}}
 <section class="container py-5">
     <div class="text-center mb-5">
         <h2 class="h3">Todo el proceso en un solo lugar</h2>
@@ -132,6 +137,7 @@
     </div>
 </section>
 
+{{-- Información institucional. --}}
 <section class="bg-light py-5">
     <div class="container">
         <div class="row align-items-center g-4">
@@ -147,6 +153,7 @@
     </div>
 </section>
 
+{{-- Pie de página. --}}
 <footer class="footer py-4">
     <div class="container d-flex flex-wrap justify-content-between align-items-center">
         <span class="small">© {{ now()->year }} ISTEL · Seguimiento de Prácticas Preprofesionales</span>
@@ -154,6 +161,7 @@
     </div>
 </footer>
 
+{{-- Redirección al verificador según el código ingresado. --}}
 <script>
 document.getElementById('verifyForm').addEventListener('submit', function (event) {
     event.preventDefault();

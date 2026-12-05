@@ -1,4 +1,6 @@
+{{-- Estilos globales del layout: navegación, tarjetas, formularios y pie de página. --}}
 <style>
+    /* Estilos base del documento. */
     body {
         min-height: 100vh;
         display: flex;
@@ -13,6 +15,7 @@
 
     main.app-content { flex: 1 0 auto; }
 
+    /* Barra de navegación principal. */
     .app-navbar {
         background: linear-gradient(135deg, #14324f 0%, #1f4e79 52%, #1e6f67 100%);
         box-shadow: 0 .6rem 1.5rem rgba(15, 23, 42, .18);
@@ -52,6 +55,7 @@
         font-weight: 600;
     }
 
+    /* Migas de pan. */
     .app-breadcrumb-wrap { margin-bottom: 1.25rem; }
 
     .app-breadcrumb {
@@ -77,6 +81,7 @@
 
     body.auth-page .app-breadcrumb-wrap { display: none; }
 
+    /* Menú desplegable del usuario. */
     .app-navbar .dropdown-menu {
         border: 0;
         border-radius: .85rem;
@@ -96,6 +101,7 @@
 
     .app-content { padding-top: 2rem; padding-bottom: 3rem; }
 
+    /* Tarjetas y botones. */
     .card {
         border: 0;
         border-radius: 1rem;
@@ -131,6 +137,7 @@
         border-color: #1f4e79;
     }
 
+    /* Campos de formulario. */
     .form-control,
     .form-select {
         border-color: #d7e0ea;
@@ -143,6 +150,7 @@
         box-shadow: 0 0 0 .2rem rgba(47, 111, 159, .15);
     }
 
+    /* Tablas. */
     .table > :not(caption) > * > * { padding: .7rem .75rem; }
 
     .table thead th {
@@ -154,11 +162,13 @@
         border-bottom: 1px solid #e2e8f0;
     }
 
+    /* Alertas, insignias y barras de progreso. */
     .alert,
     .badge { border-radius: .75rem; }
 
     .progress { border-radius: 1rem; }
 
+    /* Pie de página. */
     .app-footer {
         color: #64748b;
         background: rgba(255, 255, 255, .55);

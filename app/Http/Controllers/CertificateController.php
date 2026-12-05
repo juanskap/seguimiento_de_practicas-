@@ -10,12 +10,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Certificados de finalización por semestre/fase.
+ * Genera el PDF con código y QR, permite verificación pública y descarga.
+ */
 class CertificateController extends Controller
 {
+    // Servicio que crea el certificado y sus archivos.
     public function __construct(private CertificateService $certificates)
     {
     }
 
+    // Formulario para emitir el certificado de una fase completada.
     public function create(Practice $practice, PracticeStage $stage)
     {
         if (! Auth::user()->isAdmin()) {
@@ -37,6 +43,7 @@ class CertificateController extends Controller
         return view('certificates.create', compact('practice', 'stage'));
     }
 
+    // Guarda el certificado con los datos editados y genera el PDF.
     public function store(Request $request, Practice $practice, PracticeStage $stage)
     {
         if (! Auth::user()->isAdmin() || $stage->practice_id !== $practice->id || $stage->status !== 'completada') {
@@ -52,6 +59,7 @@ class CertificateController extends Controller
             ->with('status', "Certificado de la {$certificate->stageLabel()} emitido correctamente.");
     }
 
+    // Muestra el certificado emitido.
     public function show(Certificate $certificate)
     {
         $certificate->load('practice.student.user', 'practice.company', 'practiceStage', 'issuer');
@@ -59,6 +67,7 @@ class CertificateController extends Controller
         return view('certificates.show', compact('certificate'));
     }
 
+    // Formulario de edición del certificado.
     public function edit(Certificate $certificate)
     {
         if (! Auth::user()->isAdmin()) {
@@ -68,6 +77,7 @@ class CertificateController extends Controller
         return view('certificates.edit', compact('certificate'));
     }
 
+    // Actualiza los datos y regenera el PDF.
     public function update(Request $request, Certificate $certificate)
     {
         if (! Auth::user()->isAdmin()) {
@@ -81,6 +91,7 @@ class CertificateController extends Controller
             ->with('status', 'Certificado actualizado y PDF regenerado.');
     }
 
+    // Verificación pública: busca el certificado por su código (sin login).
     public function verify(string $code)
     {
         $certificate = Certificate::where('code', $code)
@@ -90,6 +101,7 @@ class CertificateController extends Controller
         return view('certificates.verify', compact('certificate', 'code'));
     }
 
+    // Descarga el PDF; si no existe lo genera en ese momento.
     public function download(Certificate $certificate)
     {
         if (! $certificate->pdf_path || ! Storage::disk('public')->exists($certificate->pdf_path)) {
@@ -102,6 +114,7 @@ class CertificateController extends Controller
         );
     }
 
+    // Reglas de validación de los datos del certificado.
     private function validateData(Request $request): array
     {
         return $request->validate([

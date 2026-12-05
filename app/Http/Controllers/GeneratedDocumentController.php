@@ -14,14 +14,21 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Documentos generados desde las 10 plantillas del informe.
+ * Gestiona vista previa, edición, revisión del tutor, observaciones del
+ * coordinador, carga del firmado y aprobación de impresión (que genera certificados).
+ */
 class GeneratedDocumentController extends Controller
 {
+    // Servicios de generación de documentos y de certificados.
     public function __construct(
         private DocumentGenerationService $documents,
         private CertificateService $certificates
     ) {
     }
 
+    // Listado de los 10 documentos con su estado y el paso actual del informe.
     public function index(Practice $practice)
     {
         $this->authorizePractice($practice);
@@ -38,6 +45,7 @@ class GeneratedDocumentController extends Controller
         ));
     }
 
+    // Formulario de un documento; el tutor lo ve en modo revisión.
     public function form(Practice $practice, string $type)
     {
         $this->authorizePractice($practice);
@@ -58,6 +66,7 @@ class GeneratedDocumentController extends Controller
         ));
     }
 
+    // Guarda el borrador y regenera el Word.
     public function save(Request $request, Practice $practice, string $type)
     {
         $this->authorizeEdit($practice);
@@ -77,6 +86,7 @@ class GeneratedDocumentController extends Controller
         return back()->with('status', 'Borrador guardado y Word actualizado correctamente.');
     }
 
+    // Envía el documento al tutor académico para su revisión.
     public function submit(Request $request, Practice $practice, string $type)
     {
         $this->authorizeEdit($practice);
@@ -104,6 +114,7 @@ class GeneratedDocumentController extends Controller
             ->with('status', 'Documento enviado al tutor académico para su revisión.');
     }
 
+    // El tutor da visto bueno o devuelve el documento con observaciones.
     public function review(Request $request, Practice $practice, string $type)
     {
         $this->authorizeAcademicTutor($practice);
@@ -141,6 +152,7 @@ class GeneratedDocumentController extends Controller
                 : 'Documento devuelto al estudiante con observaciones.');
     }
 
+    // Observación del coordinador sobre un documento con visto bueno.
     public function observe(Request $request, Practice $practice, string $type)
     {
         if (! Auth::user()->isAdmin()) {
@@ -267,6 +279,7 @@ class GeneratedDocumentController extends Controller
             ->with('status', 'Documento firmado cargado. El paso quedó aprobado y se habilitó el siguiente.');
     }
 
+    // Aprueba la impresión de todos los documentos y genera los certificados de las fases completas.
     public function approvePrint(Practice $practice)
     {
         if (! Auth::user()->isAdmin()) {
@@ -313,6 +326,7 @@ class GeneratedDocumentController extends Controller
         return back()->with('status', 'Impresión aprobada. Se generaron los certificados de las fases completadas.');
     }
 
+    // Vista previa del documento con opciones de edición y descarga.
     public function preview(Practice $practice, string $type)
     {
         $this->authorizePractice($practice);
@@ -339,6 +353,7 @@ class GeneratedDocumentController extends Controller
         ]);
     }
 
+    // Devuelve el PDF del documento para mostrarlo en el navegador.
     public function render(Practice $practice, string $type)
     {
         $this->authorizePractice($practice);
@@ -353,6 +368,7 @@ class GeneratedDocumentController extends Controller
             ->header('Content-Disposition', 'inline; filename="' . $this->documents->fileName($practice, $type) . '"');
     }
 
+    // Descarga el PDF o el Word (solo si la impresión ya fue aprobada).
     public function download(Request $request, Practice $practice, string $type)
     {
         $this->authorizePractice($practice);
@@ -382,6 +398,7 @@ class GeneratedDocumentController extends Controller
             ->header('Content-Disposition', 'inline; filename="' . $this->documents->fileName($practice, $type) . '"');
     }
 
+    // Valida los campos del formulario según la plantilla.
     private function validateInput(Request $request, string $type): array
     {
         $fields = DocumentGenerationService::templates()[$type]['fields'];
@@ -394,6 +411,7 @@ class GeneratedDocumentController extends Controller
         return $request->validate($rules);
     }
 
+    // Comprueba que el tipo de documento exista.
     private function ensureType(string $type): void
     {
         if (! DocumentGenerationService::exists($type)) {
@@ -401,6 +419,7 @@ class GeneratedDocumentController extends Controller
         }
     }
 
+    // Crea los registros de los 10 documentos si aún no existen.
     private function ensureRecords(Practice $practice): void
     {
         foreach (array_keys(DocumentGenerationService::templates()) as $type) {
@@ -408,6 +427,7 @@ class GeneratedDocumentController extends Controller
         }
     }
 
+    // Obtiene o crea el registro del documento.
     private function record(Practice $practice, string $type): GeneratedDocument
     {
         return GeneratedDocument::firstOrCreate(
@@ -419,6 +439,7 @@ class GeneratedDocumentController extends Controller
         );
     }
 
+    // Une los datos por defecto con lo guardado por el usuario.
     private function values(Practice $practice, string $type, GeneratedDocument $record): array
     {
         $saved = array_filter($record->data ?? [], fn ($value) => $value !== null && $value !== '');
@@ -426,6 +447,7 @@ class GeneratedDocumentController extends Controller
         return array_merge($this->documents->defaults($practice, $type), $saved);
     }
 
+    // Verifica que el documento aún se pueda modificar.
     private function ensureEditable(GeneratedDocument $record): void
     {
         if ($record->isApprovedForPrint()) {
@@ -437,6 +459,7 @@ class GeneratedDocumentController extends Controller
         }
     }
 
+    // Solo el estudiante dueño o el admin/coordinador pueden editar.
     private function authorizeEdit(Practice $practice): void
     {
         $user = Auth::user();
@@ -448,6 +471,7 @@ class GeneratedDocumentController extends Controller
         abort(403, 'Solo el estudiante o el coordinador pueden editar estos documentos.');
     }
 
+    // Solo el tutor académico asignado puede revisar.
     private function authorizeAcademicTutor(Practice $practice): void
     {
         if (! Auth::user()->isAcademicTutor() || ! $this->isAssignedAcademicTutor($practice)) {
@@ -455,6 +479,7 @@ class GeneratedDocumentController extends Controller
         }
     }
 
+    // Permite el acceso al admin, al estudiante dueño o al tutor asignado.
     private function authorizePractice(Practice $practice): void
     {
         $user = Auth::user();
@@ -474,6 +499,7 @@ class GeneratedDocumentController extends Controller
         abort(403, 'No tienes acceso a los documentos de esta práctica.');
     }
 
+    // Indica si el usuario conectado es el tutor académico asignado.
     private function isAssignedAcademicTutor(Practice $practice): bool
     {
         $tutorId = Auth::user()->tutor?->id;

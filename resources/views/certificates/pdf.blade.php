@@ -1,3 +1,4 @@
+{{-- Plantilla PDF del certificado de prácticas. --}}
 <!DOCTYPE html>
 <html>
 <head>
@@ -25,6 +26,7 @@
 </style>
 </head>
 <body>
+{{-- Contenido del certificado dentro del marco. --}}
 <div class="border">
     <div class="inner-border">
         @if (file_exists(public_path('images/logo-instituto.jpg')))
@@ -44,7 +46,7 @@
         <p>
             Identificado con documento N° {{ $certificate->student_document }},
             de la carrera {{ $certificate->career }},
-            ha cumplido satisfactoriamente la {{ strtolower($certificate->stageLabel()) }} del proceso de
+            ha cumplido satisfactoriamente {{ $certificate->stagePhrase() }} del proceso de
             formación práctica en <strong>{{ $certificate->company_name }}</strong>,
             en el puesto de {{ $certificate->position }},
             durante el periodo del
@@ -53,17 +55,19 @@
             con un total de <strong>{{ $certificate->hoursLabel() }}</strong>.
         </p>
 
+        {{-- Tabla de datos de la práctica. --}}
         <table class="details">
             <tr><td class="label">Empresa:</td><td class="value">{{ $certificate->company_name }}</td></tr>
             <tr><td class="label">Puesto:</td><td class="value">{{ $certificate->position }}</td></tr>
             <tr><td class="label">Inicio:</td><td class="value">{{ $certificate->start_date?->format('d/m/Y') }}</td></tr>
             <tr><td class="label">Final:</td><td class="value">{{ $certificate->end_date?->format('d/m/Y') }}</td></tr>
-            <tr><td class="label">Horas de esta parte:</td><td class="value">{{ $certificate->hoursLabel() }}</td></tr>
+            <tr><td class="label">Horas certificadas:</td><td class="value">{{ $certificate->hoursLabel() }}</td></tr>
             <tr><td class="label">Tutor académico:</td><td class="value">{{ $certificate->academic_tutor_name }}</td></tr>
             <tr><td class="label">Tutor empresarial:</td><td class="value">{{ $certificate->company_tutor_name }}</td></tr>
             <tr><td class="label">Fecha de emisión:</td><td class="value">{{ $certificate->issued_at->format('d/m/Y') }}</td></tr>
         </table>
 
+        {{-- QR y código de verificación. --}}
         @if (Storage::disk('public')->exists("certificates/{$certificate->code}.png"))
             <div class="qr">
                 <img src="{{ storage_path('app/public/certificates/' . $certificate->code . '.png') }}" width="80" alt="QR">
@@ -72,6 +76,7 @@
         <div class="code">Código de verificación: {{ $certificate->code }}</div>
         <p class="footer">Escanee el QR o visite {{ $certificate->verificationUrl() }} para verificar la autenticidad de este documento.</p>
 
+        {{-- Firmas de los responsables. --}}
         <table class="signatures">
             <tr>
                 <td><div class="line">{{ $certificate->company_tutor_name }}<br><small>Tutor empresarial</small></div></td>

@@ -1,9 +1,11 @@
 @extends('layouts.app')
+{{-- Reportes e indicadores para administración y tutores académicos. --}}
 @section('title', 'Reportes')
 @section('content')
 <h1 class="h3 mb-1">Reportes</h1>
 <p class="text-muted mb-4">{{ $scope }}</p>
 
+{{-- Totales generales. --}}
 <div class="row g-3 mb-4">
     @foreach([
         ['Estudiantes', $totals['students']],
@@ -23,6 +25,7 @@
     @endforeach
 </div>
 
+{{-- Desglose por estado, empresa, mes y estudiantes. --}}
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card h-100">
