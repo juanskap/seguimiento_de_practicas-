@@ -307,6 +307,7 @@ class GeneratedDocumentController extends Controller
             $practice->update([
                 'print_approved_at' => now(),
                 'print_approved_by' => Auth::id(),
+                'status' => 'completada',
             ]);
 
             foreach ($practice->generatedDocuments()->get() as $record) {
@@ -318,7 +319,12 @@ class GeneratedDocumentController extends Controller
                 );
             }
 
-            foreach ($practice->stages()->where('status', 'completada')->get() as $stage) {
+            // Opción 3: al aprobar anexos/documentos e impresión, se generan los certificados
+            // (no depende del conteo de horas). Se marcan las fases como completadas.
+            foreach ($practice->stages as $stage) {
+                if ($stage->status !== 'completada') {
+                    $stage->update(['status' => 'completada']);
+                }
                 $this->certificates->createForStage($stage, Auth::user());
             }
         });
@@ -337,8 +343,10 @@ class GeneratedDocumentController extends Controller
         $input = $this->values($practice, $type, $record);
         $this->documents->editorFile($practice, $type, $record, $input);
 
-        $canEdit = Auth::user()->isAdmin()
-            || (Auth::user()->isStudent() && $practice->student_id === Auth::user()->student?->id);
+        $user = Auth::user();
+        $canEdit = $user->isAdmin()
+            || ($user->isStudent() && $practice->student_id === $user->student?->id);
+        $isAssignedTutor = $user->isAcademicTutor() && $this->isAssignedAcademicTutor($practice);
 
         return view('documents.generated.preview', [
             'practice' => $practice,
@@ -347,6 +355,7 @@ class GeneratedDocumentController extends Controller
             'input' => $input,
             'approved' => $record->isApprovedForPrint(),
             'canEdit' => $canEdit && in_array($record->status, ['borrador', 'observado'], true),
+            'canViewOnline' => $canEdit || $isAssignedTutor,
             'renderUrl' => route('generated.render', [$practice, $type]),
             'downloadUrl' => route('generated.download', [$practice, $type]),
             'editorUrl' => route('generated.editor', [$practice, $type]),

@@ -12,6 +12,8 @@
         <a href="{{ $renderUrl }}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Abrir PDF</a>
         @if ($canEdit)
             <a href="{{ $editorUrl }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Editar en línea</a>
+        @elseif (!empty($canViewOnline))
+            <a href="{{ $editorUrl }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i> Ver en línea</a>
         @endif
         @if ($approved)
             <form method="POST" action="{{ $downloadUrl }}" target="_blank">

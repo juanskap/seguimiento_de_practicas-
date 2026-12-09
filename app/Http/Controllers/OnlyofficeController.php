@@ -28,10 +28,17 @@ class OnlyofficeController extends Controller
     {
         $this->ensureType($type);
         $this->authorizeEditor($practice);
-        $this->ensureCurrentStep($practice, $type);
 
         $record = $this->record($practice, $type);
-        $this->ensureEditable($record);
+        $canEdit = $this->canEditDocument($practice, $record);
+        $editableStatus = in_array($record->status, ['borrador', 'observado', 'visto_bueno'], true);
+        $editMode = $canEdit && $editableStatus;
+
+        // Quien edita debe estar en el paso permitido; en modo vista solo se consulta.
+        if ($editMode) {
+            $this->ensureCurrentStep($practice, $type);
+            $this->ensureEditable($record);
+        }
 
         $path = $this->documents->editorFile(
             $practice,
@@ -55,8 +62,14 @@ class OnlyofficeController extends Controller
                     'type' => $type,
                     'token' => $fileToken,
                 ]),
+                'permissions' => [
+                    'edit' => $editMode,
+                    'download' => true,
+                    'print' => true,
+                ],
             ],
             'editorConfig' => [
+                'mode' => $editMode ? 'edit' : 'view',
                 'callbackUrl' => route('onlyoffice.callback', [
                     'practice' => $practice->id,
                     'type' => $type,
@@ -67,8 +80,8 @@ class OnlyofficeController extends Controller
                     'name' => Auth::user()->name,
                 ],
                 'customization' => [
-                    'forcesave' => true,
-                    'autosave' => true,
+                    'forcesave' => $editMode,
+                    'autosave' => $editMode,
                 ],
             ],
         ];
@@ -87,6 +100,7 @@ class OnlyofficeController extends Controller
             'indexUrl' => route('generated.index', $practice),
             'submitUrl' => route('generated.submit', [$practice, $type]),
             'fileSize' => strlen((string) \Illuminate\Support\Facades\Storage::disk('local')->get($path)),
+            'canEdit' => $editMode,
         ]);
     }
 
@@ -162,7 +176,7 @@ class OnlyofficeController extends Controller
         }
     }
 
-    // Solo el estudiante dueño o el admin/coordinador pueden abrir el editor.
+    // Pueden abrirlo: admin, estudiante dueño o tutor académico asignado (el tutor en modo vista).
     private function authorizeEditor(Practice $practice): void
     {
         $user = Auth::user();
@@ -171,7 +185,27 @@ class OnlyofficeController extends Controller
             return;
         }
 
-        abort(403, 'Solo el estudiante o el coordinador pueden editar estos documentos.');
+        if ($user->isAcademicTutor() && $practice->academic_tutor_id === $user->tutor?->id) {
+            return;
+        }
+
+        abort(403, 'No tienes acceso a este documento.');
+    }
+
+    // Solo admin o estudiante dueño pueden editar; el tutor solo puede ver.
+    private function canEditDocument(Practice $practice, GeneratedDocument $record): bool
+    {
+        $user = Auth::user();
+
+        if ($record->isApprovedForPrint() || $practice->print_approved_at) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->isStudent() && $practice->student_id === $user->student?->id;
     }
 
     // Obtiene o crea el registro del documento.

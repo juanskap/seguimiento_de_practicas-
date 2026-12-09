@@ -1,10 +1,10 @@
 @extends('layouts.app')
 {{-- Editor en línea del documento Word mediante ONLYOFFICE. --}}
-@section('title', 'Editor en línea · ' . \App\Services\DocumentGenerationService::templates()[$type]['label'])
+@section('title', ($canEdit ? 'Edición' : 'Vista') . ' en línea · ' . \App\Services\DocumentGenerationService::templates()[$type]['label'])
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h1 class="h3 mb-1">Edición en línea</h1>
+        <h1 class="h3 mb-1">{{ $canEdit ? 'Edición en línea' : 'Vista en línea' }}</h1>
         <p class="text-muted mb-0">
             {{ \App\Services\DocumentGenerationService::templates()[$type]['label'] }} ·
             {{ $practice->student->user->name }}
@@ -16,8 +16,12 @@
 {{-- Indicaciones para guardar y enviar a revisión. --}}
 <div class="alert alert-info small">
     <i class="bi bi-info-circle"></i>
-    Estás editando el documento Word original con ONLYOFFICE. Para guardar, cierra el editor o usa el botón
-    <strong>Guardar</strong>. Después envíalo a revisión.
+    @if ($canEdit)
+        Estás editando el documento Word original con ONLYOFFICE. Para guardar, cierra el editor o usa el botón
+        <strong>Guardar</strong>. Después envíalo a revisión.
+    @else
+        Estás viendo el documento en modo de solo lectura. Puedes revisarlo aquí sin modificarlo.
+    @endif
 </div>
 
 {{-- Contenedor del editor. --}}
@@ -29,13 +33,17 @@
 
 {{-- Acciones para guardar o volver. --}}
 <div class="d-flex flex-wrap gap-2 mt-3">
-    <form id="submit-form" action="{{ $submitUrl }}" method="POST">
-        @csrf
-        <button id="submit-button" class="btn btn-dark">
-            <i class="bi bi-send"></i> Guardar y enviar a revisión
-        </button>
-    </form>
-    <a href="{{ $indexUrl }}" class="btn btn-outline-secondary">Volver sin enviar</a>
+    @if ($canEdit)
+        <form id="submit-form" action="{{ $submitUrl }}" method="POST">
+            @csrf
+            <button id="submit-button" class="btn btn-dark">
+                <i class="bi bi-send"></i> Guardar y enviar a revisión
+            </button>
+        </form>
+        <a href="{{ $indexUrl }}" class="btn btn-outline-secondary">Volver sin enviar</a>
+    @else
+        <a href="{{ $indexUrl }}" class="btn btn-outline-secondary">Volver</a>
+    @endif
 </div>
 @endsection
 
@@ -59,21 +67,24 @@
         editorInstance = new DocsAPI.DocEditor('onlyoffice-editor', config);
     };
 
-    document.getElementById('submit-form').addEventListener('submit', function (event) {
-        const button = document.getElementById('submit-button');
+    const submitForm = document.getElementById('submit-form');
+    if (submitForm) {
+        submitForm.addEventListener('submit', function (event) {
+            const button = document.getElementById('submit-button');
 
-        if (!editorInstance || typeof editorInstance.requestClose !== 'function') {
-            return;
-        }
+            if (!editorInstance || typeof editorInstance.requestClose !== 'function') {
+                return;
+            }
 
-        event.preventDefault();
-        button.disabled = true;
-        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando el Word…';
-        editorInstance.requestClose();
+            event.preventDefault();
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando el Word…';
+            editorInstance.requestClose();
 
-        window.setTimeout(function () {
-            document.getElementById('submit-form').submit();
-        }, 12000);
-    });
+            window.setTimeout(function () {
+                submitForm.submit();
+            }, 12000);
+        });
+    }
 </script>
 @endpush

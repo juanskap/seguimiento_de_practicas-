@@ -66,9 +66,10 @@
             $isLocked = $isStep && ! $isCurrentStep && ! auth()->user()->isAdmin();
             $canEdit = auth()->user()->isAdmin()
                 || (auth()->user()->isStudent() && $practice->student_id === auth()->user()->student?->id);
-            $canReview = auth()->user()->isAcademicTutor()
-                && $practice->academic_tutor_id === auth()->user()->tutor?->id
-                && $record?->status === 'en_revision';
+            $isAssignedTutor = auth()->user()->isAcademicTutor()
+                && $practice->academic_tutor_id === auth()->user()->tutor?->id;
+            $canReview = $isAssignedTutor && $record?->status === 'en_revision';
+            $canViewOnline = $isAssignedTutor || $canEdit;
         @endphp
         <div class="col-md-6 col-lg-4" id="{{ $type }}">
             <div class="card h-100">
@@ -167,6 +168,12 @@
                                 @csrf
                                 <button class="btn btn-sm btn-primary"><i class="bi bi-send"></i> Enviar a revisión</button>
                             </form>
+                        @endif
+
+                        @if ($isAssignedTutor)
+                            <a href="{{ route('generated.editor', [$practice, $type]) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> Ver en línea
+                            </a>
                         @endif
 
                         @if ($canReview && ! $isLocked)
