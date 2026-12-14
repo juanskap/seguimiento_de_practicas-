@@ -131,6 +131,7 @@ class GeneratedDocumentController extends Controller
             'decision' => ['required', 'in:observado,visto_bueno'],
             'observations' => ['nullable', 'string', 'max:2000', 'required_if:decision,observado'],
             'flagged_text' => ['nullable', 'string', 'max:2000'],
+            'annotations' => ['nullable', 'string', 'max:2000'],
         ], [
             'observations.required_if' => 'Escribe las observaciones para devolver el documento.',
         ]);
@@ -139,6 +140,7 @@ class GeneratedDocumentController extends Controller
             'status' => $data['decision'],
             'observations' => $data['observations'] ?? null,
             'flagged_text' => $data['flagged_text'] ?? null,
+            'annotations' => $data['annotations'] ?? null,
             'reviewed_by' => Auth::id(),
         ]);
 

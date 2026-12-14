@@ -15,6 +15,20 @@
         @elseif (!empty($canViewOnline))
             <a href="{{ $editorUrl }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i> Ver en línea</a>
         @endif
+    </div>
+
+    {{-- Mostrar anotaciones al estudiante --}}
+    @if ($record->flagged_text || $record->annotations)
+        <div class="alert alert-info small mt-3">
+            <i class="bi bi-info-circle"></i>
+            @if ($record->flagged_text)
+                <strong>Texto marcado:</strong> “{{ $record->flagged_text }}”<br>
+            @endif
+            @if ($record->annotations)
+                <strong>Notas de formato:</strong> {{ $record->annotations }}
+            @endif
+        </div>
+    @endif
         @if ($approved)
             <form method="POST" action="{{ $downloadUrl }}" target="_blank">
                 @csrf

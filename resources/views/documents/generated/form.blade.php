@@ -48,7 +48,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Texto a corregir</label>
-                            <textarea class="form-control" name="flagged_text" rows="3" placeholder="Escribe el fragmento de texto que el estudiante debe modificar">{{ old('flagged_text', $record->flagged_text) }}</textarea>
+                            <textarea class="form-control" name="flagged_text" rows="3" placeholder="Escribe el fragmento de texto que el estudiante debe modificar (ej: cambiar 'proyecto' por 'práctica')">{{ old('flagged_text', $record->flagged_text) }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notas de formato</label>
+                            <textarea class="form-control" name="annotations" rows="3" placeholder="Ej: Cambiar fuente a Arial, resaltar en amarillo, negrita, etc.">{{ old('annotations', $record->annotations) }}</textarea>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="{{ $editorUrl }}" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Ver en línea</a>
