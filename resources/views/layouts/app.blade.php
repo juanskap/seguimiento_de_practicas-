@@ -69,7 +69,7 @@
                                     <a class="dropdown-item" href="#">
                                         <i class="bi bi-bell me-2"></i>
                                         Notificaciones
-                                        <span id="tutor-notif-count" class="badge bg-danger small">{{ $tutorNotifCount }}</span>
+                                        <span id="tutor-notif-count" class="badge bg-danger small">{{ $tutorNotifCount ?? 0 }}</span>
                                     </a>
                                 @endif
                             </li>
