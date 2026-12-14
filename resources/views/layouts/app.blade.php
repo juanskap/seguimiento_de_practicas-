@@ -25,7 +25,7 @@
             <div class="collapse navbar-collapse" id="nav">
                 {{-- Enlaces del menú según el rol del usuario. --}}
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i> Panel</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-house-door"></i> Inicio</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('practices.*', 'advances.*', 'generated.*', 'requirements.*', 'documents.*', 'certificates.*') && ! request()->routeIs('practices.create') ? 'active' : '' }}" href="{{ route('practices.index') }}"><i class="bi bi-clipboard2-check"></i> Prácticas</a></li>
                     @if (auth()->user()->isStudent())
                         <li class="nav-item"><a class="nav-link {{ request()->routeIs('practices.create') ? 'active' : '' }}" href="{{ route('practices.create') }}"><i class="bi bi-send"></i> Postular</a></li>
