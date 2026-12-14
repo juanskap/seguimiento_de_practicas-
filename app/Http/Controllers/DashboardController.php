@@ -36,7 +36,7 @@ class DashboardController extends Controller
             return view('dashboard.student', compact('student', 'practices', 'current', 'reportPractice', 'reportSteps'));
         }
 
-        // Panel del tutor académico: prácticas asignadas, avances pendientes y listado de estudiantes.
+        // Panel del tutor académico: prácticas asignadas, avances pendientes y notificaciones.
         if ($user->isAcademicTutor()) {
             $practices = Practice::where('academic_tutor_id', $user->tutor?->id)
                 ->with(['student.user', 'company', 'stages'])
@@ -44,6 +44,9 @@ class DashboardController extends Controller
                 ->get();
             $pending = Advance::whereIn('practice_stage_id', $practices->pluck('stages')->flatten()->pluck('id'))
                 ->where('status', 'pendiente')
+                ->count();
+            $tutorNotifCount = GeneratedDocument::whereIn('practice_id', $practices->pluck('id'))
+                ->where('status', 'en_revision')
                 ->count();
 
             // Listado de estudiantes numerado (del 1 al 6) con paginación después.
@@ -64,7 +67,7 @@ class DashboardController extends Controller
                 $viewStudents = false;
             }
 
-            return view('dashboard.tutor', compact('practices', 'pending', 'students', 'remaining', 'viewStudents'));
+            return view('dashboard.tutor', compact('practices', 'pending', 'students', 'remaining', 'viewStudents', 'tutorNotifCount'));
         }
 
         // Panel del administrador/coordinador: contadores generales del sistema.

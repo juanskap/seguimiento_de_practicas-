@@ -65,6 +65,15 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
+                                @if (auth()->user()->isAcademicTutor())
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-bell me-2"></i>
+                                        Notificaciones
+                                        <span id="tutor-notif-count" class="badge bg-danger small">{{ $tutorNotifCount }}</span>
+                                    </a>
+                                @endif
+                            </li>
+                            <li>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
