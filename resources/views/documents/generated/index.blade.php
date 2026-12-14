@@ -170,7 +170,14 @@
                             </form>
                         @endif
 
-                        @if ($isAssignedTutor)
+                        @php
+// Verificar si el tutor actual está asignado a esta práctica.
+// Usamos la relación a través de la tabla tutors (id=2 para el usuario tutor).
+$tutorAcademicoId = auth()->user()->tutor?->id;
+$practiceTutorId = $practice->academic_tutor_id;
+$isMyPractice = !is_null($practiceTutorId) && $practiceTutorId == $tutorAcademicoId;
+@endphp
+@if ($isMyPractice)
                             <a href="{{ route('generated.editor', [$practice, $type]) }}" class="btn btn-sm btn-outline-secondary">
                                 <i class="bi bi-eye"></i> Ver en línea
                             </a>
