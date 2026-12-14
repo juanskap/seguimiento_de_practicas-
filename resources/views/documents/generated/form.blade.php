@@ -46,6 +46,10 @@
                             <label class="form-label">Observaciones</label>
                             <textarea class="form-control" name="observations" rows="3" placeholder="Escribe aquí los cambios o correcciones necesarias">{{ old('observations', $record->observations) }}</textarea>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label">Texto a corregir</label>
+                            <textarea class="form-control" name="flagged_text" rows="3" placeholder="Escribe el fragmento de texto que el estudiante debe modificar">{{ old('flagged_text', $record->flagged_text) }}</textarea>
+                        </div>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="{{ $editorUrl }}" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Ver en línea</a>
                             <button class="btn btn-outline-danger" name="decision" value="observado"><i class="bi bi-arrow-return-left"></i> Devolver con observaciones</button>
